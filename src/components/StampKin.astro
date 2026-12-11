@@ -1,0 +1,53 @@
+---
+// Toy three: print the kin in riso inks, two colours a little out of register. The ink dries away.
+---
+<article class="game game-wide" aria-labelledby="stamp-title">
+  <header class="game-head">
+    <h3 id="stamp-title" class="game-title">Stamp the kin</h3>
+    <p class="game-rule">Click, or click and drag, to print the family in riso ink.</p>
+  </header>
+  <div class="game-board stamp-board" data-stamp-board>
+    <p class="stamp-hint">Click anywhere in here.</p>
+  </div>
+</article>
+
+<script>
+  import { kinSvg, SHAPES, type KinShape } from '../scripts/kin';
+
+  const board = document.querySelector<HTMLElement>('[data-stamp-board]');
+  if (board) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inks = ['var(--color-kin-sky)', 'var(--color-kin-pink)', 'var(--color-accent)', 'var(--color-kin-mint)', 'var(--color-kin-lilac)'];
+    let down = false, lx = -999, ly = -999, n = 0;
+    const at = (e: PointerEvent) => {
+      const b = board.getBoundingClientRect();
+      return { x: e.clientX - b.left, y: e.clientY - b.top };
+    };
+    const stamp = (x: number, y: number) => {
+      const shape = SHAPES[n % SHAPES.length] as KinShape;
+      const a = inks[n % inks.length], b = inks[(n + 2) % inks.length];
+      n++;
+      const el = document.createElement('div');
+      el.className = 'stamp';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--turn', `${(Math.random() * 40 - 20).toFixed(0)}deg`);
+      el.innerHTML = `<span class="stamp-b">${kinSvg({ shape, fill: b, eye: 'transparent', pupil: 'transparent', specs: false })}</span><span class="stamp-a">${kinSvg({ shape, fill: a })}</span>`;
+      board.append(el);
+      board.classList.add('has-stamps');
+      setTimeout(() => el.remove(), still ? 3000 : 3200);
+    };
+    board.addEventListener('pointerdown', (e) => {
+      down = true;
+      const p = at(e);
+      stamp(p.x, p.y);
+      lx = p.x; ly = p.y;
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const p = at(e);
+      if (Math.hypot(p.x - lx, p.y - ly) > 38) { stamp(p.x, p.y); lx = p.x; ly = p.y; }
+    });
+    addEventListener('pointerup', () => (down = false));
+  }
+</script>

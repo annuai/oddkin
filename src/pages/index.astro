@@ -3,7 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import SpotTheOdd from '../components/SpotTheOdd.astro';
 import MakeKin from '../components/MakeKin.astro';
 import CopyEmail from '../components/CopyEmail.astro';
-import { kinSvg, cssColor, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../scripts/kin';
+import StampKin from '../components/StampKin.astro';
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../scripts/kin';
 import { site, manifesto, disciplines } from '../site';
 
 // The family, lined up for a school photo. One of them didn't get the memo.
@@ -14,11 +15,22 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
   { shape: 'tri', size: 1, rotate: 0, lift: 0 },
   { shape: 'odd', size: 0.9, rotate: 0, lift: 18 },
 ];
+
+// The hero sentence, set letter by letter so each letter can feel the pointer.
+const heroLine = 'Odd people, building meaningful things.';
+
+// The ticker under the 90s band: what we hold to, set loud.
+const tickerLines = ['Make it mean something', 'Make it feel something', 'Make it a little strange', 'Make it with your kin', 'Make it last'];
 ---
 <Layout>
   <!-- Hero: one big sentence, then the family -->
   <section class="hero container" aria-labelledby="hero-title">
-    <h1 id="hero-title">Odd people, building meaningful things.</h1>
+    <h1 id="hero-title" class="hero-title" data-pressure-title>
+      <span class="visually-hidden">{heroLine}</span>
+      {heroLine.split(' ').map((word) => (
+        <><span class="hero-word" aria-hidden="true">{[...word].map((ch) => <span class="hero-ch">{ch}</span>)}</span>{' '}</>
+      ))}
+    </h1>
     <div class="hero-foot">
       <div class="kin-row" data-kin-stage>
         {family.map((k) => (
@@ -38,7 +50,6 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
         <p class="hero-sub">{site.description}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={`mailto:${site.email}`}>Say hello</a>
-          <a class="link-quiet" href="/manifesto">Read the manifesto</a>
         </div>
       </div>
     </div>
@@ -54,6 +65,22 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
       </div>
     </div>
   </section>
+
+  <!-- A ticker of what we hold to, with the kin as full stops -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {[0, 1].map(() => (
+        <p class="ticker-run">
+          {tickerLines.map((line, i) => (
+            <>
+              <span>{line}</span>
+              <span class="ticker-kin" set:html={kinSvg({ shape: SHAPES[i % SHAPES.length], fill: 'var(--color-ink)', eyes: 2, eye: 'var(--color-pop)', pupil: 'var(--color-ink)', specs: false })} />
+            </>
+          ))}
+        </p>
+      ))}
+    </div>
+  </div>
 
   <!-- The name -->
   <section class="noun container" aria-labelledby="noun-title">
@@ -121,16 +148,21 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
     <div class="play-grid">
       <SpotTheOdd />
       <MakeKin />
+      <StampKin />
     </div>
   </section>
 
-  <!-- Contact -->
-  <section class="hello container" aria-labelledby="hello-title">
-    <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
-    <p class="hello-sub">Big, small or plainly strange, tell us about it.</p>
-    <div class="hello-mail">
-      <a class="hello-link" href={`mailto:${site.email}`}>{site.email}</a>
-      <CopyEmail email={site.email} />
+  <!-- Contact: the orange panel -->
+  <section class="hello" aria-labelledby="hello-title">
+    <div class="container hello-inner">
+      <div class="hello-text">
+        <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
+        <p class="hello-sub">Big, small or plainly strange. Let’s make it oddly&nbsp;brilliant.</p>
+        <div class="hello-mail">
+          <a class="hello-link" href={`mailto:${site.email}`}>{site.email}</a>
+          <CopyEmail email={site.email} />
+        </div>
+      </div>
     </div>
   </section>
 </Layout>
@@ -148,7 +180,7 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
     'kin-odd': 'Ziggy says hi. Ziggy is the odd one, and loves it.',
   };
   if (stage) {
-    const pupils = [...stage.querySelectorAll<SVGCircleElement>('.kin-pupil')];
+    const pupils = [...stage.querySelectorAll<SVGGElement>('.kin-pupil')];
     let frame = 0;
     let px = 0;
     let py = 0;
@@ -187,4 +219,34 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
   document.querySelectorAll<HTMLElement>('.redact').forEach((r) => {
     r.addEventListener('click', () => r.classList.toggle('is-peeking'));
   });
+
+  // The hero headline feels the pointer: letters close by grow wider and heavier on Archivo's own axes.
+  const title = document.querySelector<HTMLElement>('[data-pressure-title]');
+  if (title && matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
+    const chars = [...title.querySelectorAll<HTMLElement>('.hero-ch')];
+    let px = -9999, py = -9999, raf = 0, rects: DOMRect[] = [];
+    const measure = () => { rects = chars.map((c) => c.getBoundingClientRect()); };
+    const draw = () => {
+      raf = 0;
+      const R = Math.max(160, innerWidth * 0.14);
+      chars.forEach((c, i) => {
+        const b = rects[i];
+        const d = Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2));
+        const t = Math.max(0, 1 - d / R) ** 2;
+        c.style.fontVariationSettings = t ? `"wdth" ${(100 + 25 * t).toFixed(1)}, "wght" ${(500 + 380 * t).toFixed(0)}` : '';
+      });
+    };
+    const near = (e: PointerEvent) => {
+      const b = title.getBoundingClientRect();
+      return e.clientY > b.top - 200 && e.clientY < b.bottom + 200;
+    };
+    addEventListener('pointermove', (e) => {
+      if (!near(e) && px === -9999) return;
+      if (!rects.length) measure();
+      px = near(e) ? e.clientX : -9999; py = near(e) ? e.clientY : -9999;
+      if (!raf) raf = requestAnimationFrame(draw);
+    }, { passive: true });
+    addEventListener('scroll', () => { rects = []; }, { passive: true });
+    addEventListener('resize', () => { rects = []; });
+  }
 </script>

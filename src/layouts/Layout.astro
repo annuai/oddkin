@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/wdth-italic.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { site } from '../site';
+import { kinSvg, SHAPES, SHAPE_COLOR, cssColor } from '../scripts/kin';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
 const { noindex = false, title = `oddkin, a studio of odd people building meaningful things`, description = site.description } = Astro.props;
@@ -18,7 +19,7 @@ const home = path === '/' ? '' : '/';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f2c3a5" />
+    <meta name="theme-color" content="#fcef88" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -30,13 +31,20 @@ const home = path === '/' ? '' : '/';
     <header class="nav">
       <div class="container nav-inner">
         <a class="nav-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-        <nav aria-label="Main">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+          <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
+          <span class="nav-toggle-text" data-nav-toggle-text>Menu</span>
+        </button>
+        <nav aria-label="Main" id="nav-menu" class="nav-menu">
           <ul class="nav-links">
             <li><a href={`${home}#make`}>Make</a></li>
             <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
             <li><a href={`${home}#play`}>Play</a></li>
             <li><a href={`mailto:${site.email}`} class="nav-hello">Say hello</a></li>
           </ul>
+          <div class="nav-menu-kin" aria-hidden="true">
+            {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
+          </div>
         </nav>
       </div>
     </header>
@@ -58,5 +66,43 @@ const home = path === '/' ? '' : '/';
         <p class="foot-small">© {new Date().getFullYear()} oddkin. Made by hand, by misfits.</p>
       </div>
     </footer>
+    <script>
+      import { startDelight } from '../scripts/delight';
+      startDelight();
+
+      // The mobile menu: a full-screen ink sheet with the links set large.
+      const header = document.querySelector<HTMLElement>('.nav');
+      const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+      const label = document.querySelector<HTMLElement>('[data-nav-toggle-text]');
+      const menu = document.getElementById('nav-menu');
+      const behind = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean) as HTMLElement[];
+      if (header && toggle && menu && label) {
+        const set = (open: boolean, focus = true) => {
+          header.toggleAttribute('data-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          label.textContent = open ? 'Close' : 'Menu';
+          document.documentElement.classList.toggle('menu-open', open);
+          behind.forEach((el) => (el.inert = open));
+          if (open && focus) menu.querySelector<HTMLElement>('a')?.focus();
+          if (!open && focus) toggle.focus();
+        };
+        toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+        menu.addEventListener('click', (e) => {
+          const link = (e.target as Element).closest<HTMLAnchorElement>('a');
+          if (!link) return;
+          set(false, false);
+          // same-page links: close first, then glide to the section, even if it's the one already in the address bar
+          const url = new URL(link.href);
+          const target = url.pathname === location.pathname && url.hash ? document.querySelector<HTMLElement>(url.hash) : null;
+          if (target) {
+            e.preventDefault();
+            history.pushState(null, '', url.hash);
+            requestAnimationFrame(() => target.scrollIntoView());
+          }
+        });
+        addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.hasAttribute('data-open')) set(false); });
+        matchMedia('(min-width: 48.01rem)').addEventListener('change', (m) => { if (m.matches) set(false, false); });
+      }
+    </script>
   </body>
 </html>

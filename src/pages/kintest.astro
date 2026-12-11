@@ -1,0 +1,30 @@
+---
+// A side-by-side of the two kin styles, to choose between. Not linked from the site.
+import Layout from '../layouts/Layout.astro';
+import { kinSvg, SHAPES, SHAPE_COLOR, SHAPE_NAME, cssColor } from '../scripts/kin';
+const styles = [
+  { name: 'Clay', note: 'Soft and puffy: light along the top edge, shade along the bottom, a dull sheen. No shadows.', flat: false },
+  { name: 'Flat', note: 'The original kin: crisp shapes in solid colour.', flat: true },
+];
+---
+<Layout title="Kin test" description="The kin, in clay and flat." noindex>
+  <section class="kintest container">
+    <h1 class="kintest-title">The kin, two ways.</h1>
+    {styles.map((st) => (
+      <div class="kintest-row">
+        <div class="kintest-head">
+          <h2>{st.name}</h2>
+          <p>{st.note}</p>
+        </div>
+        <ul class="kintest-family">
+          {SHAPES.map((s) => (
+            <li>
+              <span set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]), mouth: 'smile', flat: st.flat })} />
+              <small>{SHAPE_NAME[s]}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+</Layout>

@@ -1,0 +1,397 @@
+---
+// Interaction ideas to choose from: five on the pointer, six beyond it. Not linked from the site.
+import Layout from '../layouts/Layout.astro';
+import { kinSvg, SHAPES, SHAPE_COLOR, cssColor } from '../scripts/kin';
+
+const pressure = 'Odd people, building meaningful things.';
+const congaOrder = ['circle', 'pill', 'arch', 'tri', 'odd'] as const;
+---
+<Layout title="Interaction ideas" description="Ways the oddkin site could play, on the pointer and beyond it." noindex>
+  <section class="cur container">
+    <header class="cur-head">
+      <h1 class="cur-title">Eleven small ways the site could&nbsp;play.</h1>
+      <p class="cur-lead">Try each one, then pick your favourites by number.</p>
+    </header>
+
+    <h2 class="cur-group">On the pointer</h2>
+
+    <!-- 1. Ziggy is the cursor -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">01</span>
+        <h2>Ziggy is your cursor</h2>
+        <p>The arrow becomes Ziggy. It leans as you move, grows over anything clickable and blinks when you click.</p>
+        <p class="cur-ref">In the spirit of the custom cursors on Boobook and AHA.</p>
+      </div>
+      <div class="demo demo-ziggy" data-ziggy>
+        <div class="zc-targets">
+          <button type="button" class="zc-chip">Products</button>
+          <button type="button" class="zc-chip">Brands</button>
+          <button type="button" class="zc-chip">Websites</button>
+          <button type="button" class="zc-chip">Objects</button>
+        </div>
+        <div class="zc" aria-hidden="true" set:html={kinSvg({ shape: 'odd', fill: 'var(--color-accent)' })} />
+      </div>
+    </article>
+
+    <!-- 2. The family follows -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">02</span>
+        <h2>The family follows you</h2>
+        <p>All five kin trail behind the pointer like ducklings. Every few seconds Ziggy wanders off the other way, then hurries back.</p>
+        <p class="cur-ref">A take on cursor trails, made of characters instead of dots.</p>
+      </div>
+      <div class="demo demo-conga" data-conga>
+        {congaOrder.map((s) => (
+          <div class="conga-kin" data-shape={s} aria-hidden="true" set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]) })} />
+        ))}
+        <p class="demo-hint">Move around in here.</p>
+      </div>
+    </article>
+
+    <!-- 3. Type that feels the pointer -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">03</span>
+        <h2>Type that feels the pointer</h2>
+        <p>Letters near the pointer stretch wider and heavier, using Archivo’s own width and weight. Move away and they settle.</p>
+        <p class="cur-ref">Like the Exat type microsite and Text Pressure.</p>
+      </div>
+      <div class="demo demo-pressure" data-pressure>
+        <p class="pressure-line" aria-label={pressure}>
+          {[...pressure].map((ch) => (ch === ' ' ? <span class="pressure-sp" aria-hidden="true"> </span> : <span class="pressure-ch" aria-hidden="true">{ch}</span>))}
+        </p>
+      </div>
+    </article>
+
+    <!-- 4. Riso stamps -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">04</span>
+        <h2>Stamp the kin</h2>
+        <p>Click or drag to print kin onto the page in riso inks, two colours slightly out of register. They fade like the ink is drying.</p>
+        <p class="cur-ref">From the riso grain the site already wears.</p>
+      </div>
+      <div class="demo demo-stamp" data-stamp>
+        <p class="demo-hint">Click, or click and drag.</p>
+      </div>
+    </article>
+
+    <!-- 5. The 90s lens -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">05</span>
+        <h2>A lens back to the 90s</h2>
+        <p>The pointer carries a round lens. Look through it and the page turns into the web we grew up on.</p>
+        <p class="cur-ref">For the “We are all 90s kids” band.</p>
+      </div>
+      <div class="demo demo-lens" data-lens>
+        <div class="lens-now">
+          <p class="lens-big">We still make things<br />the way the early<br />internet felt.</p>
+        </div>
+        <div class="lens-then" aria-hidden="true">
+          <p class="lens-marquee">Welcome to the oddkin homepage!!!</p>
+          <p class="lens-big lens-big-then">We still make things<br />the way the early<br />internet felt.</p>
+          <p class="lens-small"><u>Click here</u> to sign our guestbook. Best viewed in Netscape at 800 × 600.</p>
+          <p class="lens-construction">Under construction</p>
+        </div>
+      </div>
+    </article>
+
+    <h2 class="cur-group">Beyond the pointer</h2>
+
+    <!-- 6. Sleepy kin -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">06</span>
+        <h2>The kin fall asleep</h2>
+        <p>Leave the page alone for a few seconds and the kin nod off. Move, scroll or press a key and they wake up with a blink.</p>
+        <p class="cur-ref">Works anywhere on this page. Sit still for five seconds.</p>
+      </div>
+      <div class="demo demo-sleep" data-sleep>
+        <div class="sleep-row">
+          {SHAPES.map((s) => (
+            <div class="sleep-kin" aria-hidden="true">
+              <span class="zzz">z</span>
+              <Fragment set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]) })} />
+            </div>
+          ))}
+        </div>
+        <p class="demo-hint" data-sleep-status>Awake. Hold still…</p>
+      </div>
+    </article>
+
+    <!-- 7. Peek on pause -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">07</span>
+        <h2>A kin peeks when you stop</h2>
+        <p>While you scroll, the kin hide. Stop, and one peeks up from the bottom edge to see where you got to.</p>
+        <p class="cur-ref">Scroll inside the panel.</p>
+      </div>
+      <div class="demo demo-peek" data-peek>
+        <div class="peek-scroll" tabindex="0" aria-label="Scrollable sample text">
+          <ol class="peek-list">
+            <li>Odd on purpose.</li><li>Kin, not a company.</li><li>Meaning before making.</li><li>Small by design.</li><li>Craft is respect.</li><li>Leave it better.</li>
+            <li>Odd on purpose.</li><li>Kin, not a company.</li><li>Meaning before making.</li><li>Small by design.</li><li>Craft is respect.</li><li>Leave it better.</li>
+          </ol>
+        </div>
+        <div class="peek-kin" aria-hidden="true" set:html={kinSvg({ shape: 'pill', fill: cssColor('pink'), look: [0, -0.8] })} />
+      </div>
+    </article>
+
+    <!-- 8. Speed type -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">08</span>
+        <h2>Type that feels your scroll</h2>
+        <p>Scroll fast and the words stretch wide and heavy. Slow down and they relax back to normal.</p>
+        <p class="cur-ref">Same width and weight axes as 03, driven by scroll speed.</p>
+      </div>
+      <div class="demo demo-speed" data-speed>
+        <div class="speed-scroll" tabindex="0" aria-label="Scrollable sample text">
+          <p class="speed-word">Products</p><p class="speed-word">Brands</p><p class="speed-word">Screens</p><p class="speed-word">Objects</p>
+          <p class="speed-word">Products</p><p class="speed-word">Brands</p><p class="speed-word">Screens</p><p class="speed-word">Objects</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9. Miss you tab -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">09</span>
+        <h2>The tab misses you</h2>
+        <p>Switch to another tab and this one’s title changes to “Come back, the kin miss you”. Return and the kin say welcome back.</p>
+        <p class="cur-ref">Live on this page. Switch tabs and look at the tab title.</p>
+      </div>
+      <div class="demo demo-tab">
+        <p class="tab-line"><span class="tab-label">Tab title now</span> <span class="tab-title" data-tab-title>Interaction ideas</span></p>
+        <p class="tab-line"><span class="tab-label">While you’re away</span> <span class="tab-title">Come back, the kin miss you</span></p>
+        <p class="demo-hint" data-tab-back></p>
+      </div>
+    </article>
+
+    <!-- 10. Type odd -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">10</span>
+        <h2>Type “odd” for a parade</h2>
+        <p>A secret for the curious: type o, d, d anywhere on the page and the whole family marches across the bottom of the screen.</p>
+        <p class="cur-ref">Live on this page. On a phone, use the button.</p>
+      </div>
+      <div class="demo demo-odd">
+        <p class="odd-keys"><kbd>o</kbd><kbd>d</kbd><kbd>d</kbd></p>
+        <button type="button" class="btn btn-quiet" data-parade-btn>Start the parade</button>
+      </div>
+    </article>
+
+    <!-- 11. Riso selection -->
+    <article class="cur-sample">
+      <div class="cur-meta">
+        <span class="cur-num">11</span>
+        <h2>Selecting text in riso ink</h2>
+        <p>Highlight any text and it turns pink with ink letters, like a riso print, instead of the browser’s default blue.</p>
+        <p class="cur-ref">Select a few words in the panel.</p>
+      </div>
+      <div class="demo demo-select">
+        <p class="select-text">Odd people who came together to build meaningful things. Select me, go on.</p>
+      </div>
+    </article>
+  </section>
+</Layout>
+
+<script>
+  import { kinSvg, SHAPES, SHAPE_COLOR, cssColor, type KinShape } from '../scripts/kin';
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const local = (el: HTMLElement, e: PointerEvent) => {
+    const b = el.getBoundingClientRect();
+    return { x: e.clientX - b.left, y: e.clientY - b.top, w: b.width, h: b.height };
+  };
+
+  // 01: Ziggy is the cursor. A spring follows the pointer and leans into the motion.
+  const zBox = document.querySelector<HTMLElement>('[data-ziggy]');
+  if (zBox) {
+    const z = zBox.querySelector<HTMLElement>('.zc')!;
+    let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0, size = 1, want = 1, on = false, raf = 0;
+    const tick = () => {
+      const k = still ? 1 : 0.18, d = still ? 0 : 0.72;
+      vx = (vx + (tx - x) * k) * d; vy = (vy + (ty - y) * k) * d;
+      x = still ? tx : x + vx; y = still ? ty : y + vy;
+      size += (want - size) * (still ? 1 : 0.2);
+      const lean = Math.max(-28, Math.min(28, vx * 2.2));
+      z.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${lean}deg) scale(${size})`;
+      raf = on ? requestAnimationFrame(tick) : 0;
+    };
+    zBox.addEventListener('pointerenter', (e) => {
+      const p = local(zBox, e); x = tx = p.x; y = ty = p.y; on = true; z.classList.add('is-on');
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    zBox.addEventListener('pointermove', (e) => {
+      const p = local(zBox, e); tx = p.x; ty = p.y;
+      want = (e.target as HTMLElement).closest('.zc-chip') ? 1.9 : 1;
+    });
+    zBox.addEventListener('pointerleave', () => { on = false; z.classList.remove('is-on'); });
+    zBox.addEventListener('pointerdown', () => {
+      want = 0.75; z.classList.remove('is-blinking'); void z.offsetWidth; z.classList.add('is-blinking');
+      setTimeout(() => (want = 1), 140);
+    });
+  }
+
+  // 02: the family follows. Each one chases the one ahead; Ziggy sometimes goes its own way.
+  const cBox = document.querySelector<HTMLElement>('[data-conga]');
+  if (cBox) {
+    const kids = [...cBox.querySelectorAll<HTMLElement>('.conga-kin')];
+    const pos = kids.map((_, i) => ({ x: 60 + i * 50, y: 200 }));
+    let tx = 60, ty = 200, rebel = 0, raf = 0, on = false;
+    const tick = (t: number) => {
+      const gap = 46;
+      kids.forEach((k, i) => {
+        const p = pos[i];
+        let ax = i === 0 ? tx : pos[i - 1].x, ay = i === 0 ? ty : pos[i - 1].y;
+        const isZiggy = i === kids.length - 1;
+        if (isZiggy && t < rebel) {
+          const w = cBox.clientWidth, h = cBox.clientHeight;
+          ax = w - tx; ay = h - ty; // the odd one runs the other way
+        }
+        const dx = ax - p.x, dy = ay - p.y, d = Math.hypot(dx, dy);
+        const reach = i === 0 ? 0 : gap;
+        if (d > reach) { const f = still ? 1 : (isZiggy && t < rebel ? 0.05 : 0.16); p.x += (dx - (dx / d) * reach) * f; p.y += (dy - (dy / d) * reach) * f; }
+        const tilt = Math.max(-20, Math.min(20, dx * 0.25));
+        k.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${tilt}deg)`;
+      });
+      raf = on ? requestAnimationFrame(tick) : 0;
+    };
+    cBox.addEventListener('pointerenter', () => { on = true; cBox.classList.add('is-on'); if (!raf) raf = requestAnimationFrame(tick); });
+    cBox.addEventListener('pointermove', (e) => { const p = local(cBox, e); tx = p.x; ty = p.y; });
+    cBox.addEventListener('pointerleave', () => { on = false; cBox.classList.remove('is-on'); });
+    tick(0);
+    if (!still) setInterval(() => { if (on && Math.random() < 0.7) rebel = performance.now() + 1100; }, 4200);
+  }
+
+  // 03: type that feels the pointer, on Archivo's width and weight axes.
+  const pBox = document.querySelector<HTMLElement>('[data-pressure]');
+  if (pBox) {
+    const chars = [...pBox.querySelectorAll<HTMLElement>('.pressure-ch')];
+    let px = -9999, py = -9999, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const R = Math.max(140, pBox.clientWidth * 0.16);
+      for (const c of chars) {
+        const b = c.getBoundingClientRect();
+        const d = Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2));
+        const t = Math.max(0, 1 - d / R) ** 2;
+        c.style.fontVariationSettings = `"wdth" ${(100 + 25 * t).toFixed(1)}, "wght" ${(500 + 380 * t).toFixed(0)}`;
+      }
+    };
+    pBox.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(draw); });
+    pBox.addEventListener('pointerleave', () => { px = py = -9999; if (!raf) raf = requestAnimationFrame(draw); });
+  }
+
+  // 04: riso stamps. Two inks, slightly out of register, drying away.
+  const sBox = document.querySelector<HTMLElement>('[data-stamp]');
+  if (sBox) {
+    const inks = ['var(--color-kin-sky)', 'var(--color-kin-pink)', 'var(--color-accent)', 'var(--color-kin-mint)', 'var(--color-kin-lilac)'];
+    let down = false, lx = -999, ly = -999, n = 0;
+    const stamp = (x: number, y: number) => {
+      const shape = SHAPES[n % SHAPES.length] as KinShape;
+      const a = inks[n % inks.length], b = inks[(n + 2) % inks.length];
+      n++;
+      const el = document.createElement('div');
+      el.className = 'stamp';
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
+      el.style.setProperty('--turn', `${(Math.random() * 40 - 20).toFixed(0)}deg`);
+      el.innerHTML = `<span class="stamp-b">${kinSvg({ shape, fill: b, eye: 'transparent', pupil: 'transparent' })}</span><span class="stamp-a">${kinSvg({ shape, fill: a })}</span>`;
+      sBox.append(el);
+      sBox.classList.add('has-stamps');
+      setTimeout(() => el.remove(), still ? 3000 : 3200);
+    };
+    sBox.addEventListener('pointerdown', (e) => { down = true; const p = local(sBox, e); stamp(p.x, p.y); lx = p.x; ly = p.y; });
+    sBox.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const p = local(sBox, e);
+      if (Math.hypot(p.x - lx, p.y - ly) > 56) { stamp(p.x, p.y); lx = p.x; ly = p.y; }
+    });
+    addEventListener('pointerup', () => (down = false));
+  }
+
+  // 05: the 90s lens. The old page sits under the new one and shows through a circle.
+  const lBox = document.querySelector<HTMLElement>('[data-lens]');
+  if (lBox) {
+    const then = lBox.querySelector<HTMLElement>('.lens-then')!;
+    lBox.addEventListener('pointermove', (e) => {
+      const p = local(lBox, e);
+      then.style.clipPath = `circle(110px at ${p.x}px ${p.y}px)`;
+    });
+    lBox.addEventListener('pointerenter', () => lBox.classList.add('is-on'));
+    lBox.addEventListener('pointerleave', () => lBox.classList.remove('is-on'));
+  }
+
+  // 06: the kin fall asleep after five quiet seconds, and wake with a blink.
+  const sleep = document.querySelector<HTMLElement>('[data-sleep]');
+  if (sleep) {
+    const status = sleep.querySelector<HTMLElement>('[data-sleep-status]')!;
+    let timer = 0;
+    const wake = () => {
+      if (sleep.classList.contains('is-asleep')) {
+        sleep.classList.remove('is-asleep');
+        sleep.classList.add('is-blinking');
+        setTimeout(() => sleep.classList.remove('is-blinking'), 300);
+        status.textContent = 'Awake again. Hold still…';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { sleep.classList.add('is-asleep'); status.textContent = 'Asleep. Move to wake them.'; }, 5000);
+    };
+    ['pointermove', 'keydown', 'scroll', 'pointerdown'].forEach((t) => addEventListener(t, wake, { passive: true }));
+    wake();
+  }
+
+  // 07: a kin peeks up once scrolling stops.
+  const peek = document.querySelector<HTMLElement>('[data-peek]');
+  if (peek) {
+    const sc = peek.querySelector<HTMLElement>('.peek-scroll')!;
+    let t = 0;
+    sc.addEventListener('scroll', () => {
+      peek.classList.remove('is-peeking');
+      clearTimeout(t);
+      t = window.setTimeout(() => peek.classList.add('is-peeking'), 420);
+    }, { passive: true });
+    peek.classList.add('is-peeking');
+  }
+
+  // 08: words stretch with scroll speed and ease back when you slow down.
+  const speed = document.querySelector<HTMLElement>('[data-speed]');
+  if (speed) {
+    const sc = speed.querySelector<HTMLElement>('.speed-scroll')!;
+    let last = sc.scrollTop, lastT = performance.now(), v = 0, shown = 0, raf = 0;
+    const draw = () => {
+      shown += (v - shown) * (still ? 1 : 0.15);
+      v *= 0.9;
+      const t = Math.min(1, shown / 3);
+      sc.style.setProperty('--wdth', (100 + 25 * t).toFixed(1));
+      sc.style.setProperty('--wght', (500 + 380 * t).toFixed(0));
+      raf = shown > 0.01 || v > 0.01 ? requestAnimationFrame(draw) : 0;
+    };
+    sc.addEventListener('scroll', () => {
+      const now = performance.now();
+      v = Math.max(v, Math.abs(sc.scrollTop - last) / Math.max(1, now - lastT));
+      last = sc.scrollTop; lastT = now;
+      if (!raf) raf = requestAnimationFrame(draw);
+    }, { passive: true });
+  }
+
+  // 09: the tab title misses you while you are away.
+  const titleEl = document.querySelector<HTMLElement>('[data-tab-title]');
+  const backEl = document.querySelector<HTMLElement>('[data-tab-back]');
+  const original = document.title;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) document.title = 'Come back, the kin miss you';
+    else {
+      document.title = original;
+      if (backEl) backEl.textContent = 'Welcome back. The kin noticed.';
+    }
+    if (titleEl) titleEl.textContent = document.title;
+  });
+
+</script>

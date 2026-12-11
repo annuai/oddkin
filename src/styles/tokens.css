@@ -9,19 +9,25 @@
   --container: 1440px; --gutter: 48px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 160px; --section-gap-l: 200px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600; --z-grain: 700;
 
-  /* paper: a warm sunset peach, printed. ink: riso indigo-black */
-  --color-paper: oklch(87% 0.075 52); --color-paper-2: oklch(83% 0.085 50); --color-paper-3: oklch(79% 0.095 48);
-  --color-ink: oklch(20% 0.045 285); --color-ink-2: oklch(31% 0.05 285); --color-muted: oklch(40% 0.05 300);
-  --color-rule: oklch(20% 0.045 285 / 0.22);
-  --color-accent: oklch(66.6% 0.179 41.2); --color-accent-ink: oklch(20% 0.045 285); --color-focus: oklch(34% 0.17 262);
+  /* paper: lemon riso stock, bright and warm. ink: riso indigo-black */
+  --color-paper: oklch(94% 0.125 102); --color-paper-2: oklch(90.5% 0.145 100); --color-paper-3: oklch(86.5% 0.16 97);
+  --color-ink: oklch(20% 0.045 285); --color-ink-2: oklch(30% 0.05 285); --color-muted: oklch(38% 0.06 290);
+  --color-rule: oklch(20% 0.045 285 / 0.24);
+  --color-accent: oklch(66.6% 0.179 41.2); --color-accent-ink: oklch(20% 0.045 285); --color-focus: oklch(40% 0.22 268);
 
-  /* the kin: five members, one of them odd (the accent) */
-  --color-kin-sky: oklch(50% 0.17 262); --color-kin-sun: oklch(90% 0.15 98); --color-kin-leaf: oklch(64% 0.12 180); --color-kin-pink: oklch(69% 0.19 355); --color-kin-odd: var(--color-accent);
-  --color-eye: oklch(97% 0.02 85); --color-pupil: var(--color-ink);
+  /* the kin: five members, one of them odd (the accent). all hold up on lemon */
+  --color-kin-sky: oklch(52% 0.2 264); --color-kin-lilac: oklch(62% 0.18 302); --color-kin-mint: oklch(59% 0.15 162); --color-kin-pink: oklch(63% 0.23 357); --color-kin-odd: var(--color-accent);
+  --color-eye: oklch(98.5% 0.01 100); --color-pupil: var(--color-ink);
 
-  /* two drenched bands: the 90s (federal blue) and the manifesto (ink) */
-  --color-blue: oklch(42% 0.17 264); --color-blue-ink: oklch(90% 0.06 55); --color-blue-rule: oklch(90% 0.06 55 / 0.3);
-  --color-field: var(--color-ink); --color-field-ink: oklch(88% 0.07 52); --color-field-muted: oklch(76% 0.05 52); --color-field-rule: oklch(88% 0.07 52 / 0.2);
+  /* the colour blocks down the page, each with the ink that reads on it */
+  --color-blue: oklch(47% 0.23 267); --color-blue-ink: var(--color-paper); --color-blue-rule: oklch(94% 0.125 102 / 0.35);
+  --color-pop: var(--color-kin-pink); --color-pop-ink: var(--color-ink);
+  --color-hello: var(--color-accent); --color-hello-ink: var(--color-ink);
+  --color-field: var(--color-ink); --color-field-ink: var(--color-paper); --color-field-muted: oklch(80% 0.09 100); --color-field-rule: oklch(94% 0.125 102 / 0.2);
+
+  /* the 90s lens on /cursor: a default browser page, on purpose */
+  --color-retro-bg: oklch(81% 0.006 264); --color-retro-ink: oklch(12% 0.01 264); --color-retro-link: oklch(36% 0.29 264); --color-retro-panel: oklch(93% 0.006 264);
+  --font-retro: "Times New Roman", Times, serif;
 
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   /* one family, three weights, two widths */

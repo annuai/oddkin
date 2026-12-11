@@ -2,15 +2,15 @@
 // Colours are passed in (CSS custom properties on the page, resolved values for PNG export).
 
 export type KinShape = 'circle' | 'arch' | 'tri' | 'pill' | 'odd';
-export type KinColor = 'sky' | 'sun' | 'leaf' | 'pink' | 'odd';
+export type KinColor = 'sky' | 'lilac' | 'mint' | 'pink' | 'odd';
 
 export const SHAPES: KinShape[] = ['circle', 'arch', 'tri', 'pill', 'odd'];
-export const COLORS: KinColor[] = ['sky', 'sun', 'leaf', 'pink', 'odd'];
+export const COLORS: KinColor[] = ['sky', 'lilac', 'mint', 'pink', 'odd'];
 
 export const SHAPE_COLOR: Record<KinShape, KinColor> = {
   circle: 'sky',
-  arch: 'sun',
-  tri: 'leaf',
+  arch: 'lilac',
+  tri: 'mint',
   pill: 'pink',
   odd: 'odd',
 };
@@ -25,6 +25,15 @@ export const SHAPE_NAME: Record<KinShape, string> = {
 
 const BODY: Record<KinShape, string> = {
   circle: '<circle cx="50" cy="52" r="44"/>',
+  arch: '<path d="M7 82V54a43 43 0 0 1 86 0v28q0 12-12 12H19Q7 94 7 82z"/>',
+  tri: '<path d="M50 6c5.5 0 9.4 3 12.4 8.2l29 50.6c6.2 10.8-0.3 24.2-13.6 24.2H22.2c-13.3 0-19.8-13.4-13.6-24.2l29-50.6C40.6 9 44.5 6 50 6z"/>',
+  pill: '<rect x="21" y="5" width="58" height="90" rx="29"/>',
+  odd: '<rect x="17" y="17" width="66" height="66" rx="19" transform="rotate(14 50 50)"/>',
+};
+
+// The original flat kin, kept as an option: crisper corners, no shading.
+const BODY_FLAT: Record<KinShape, string> = {
+  circle: '<circle cx="50" cy="52" r="44"/>',
   arch: '<path d="M7 94V54a43 43 0 0 1 86 0v40z"/>',
   tri: '<path d="M50 7c3 0 5.6 1.6 7.2 4.4l36 64c3.4 6-0.9 13.6-7.8 13.6H14.6c-6.9 0-11.2-7.6-7.8-13.6l36-64C44.4 8.6 47 7 50 7z"/>',
   pill: '<rect x="21" y="5" width="58" height="90" rx="29"/>',
@@ -36,7 +45,7 @@ const EYES: Record<KinShape, [number, number][]> = {
   circle: [[37, 45], [63, 45]],
   arch: [[37, 52], [63, 52]],
   tri: [[41, 60], [59, 60]],
-  pill: [[39, 34], [61, 34]],
+  pill: [[36, 36], [64, 36]],
   odd: [[38, 46], [62, 49]],
 };
 
@@ -61,7 +70,23 @@ export interface KinOptions {
   rotate?: number;
   title?: string;
   className?: string;
+  flat?: boolean; // true by default: the flat kin. false gives the clay look
+  specs?: boolean; // round glasses. Lu always wears them unless told otherwise
 }
+
+// Where the light catches each body: a soft highlight, upper left. [cx, cy, rx, ry, turn]
+const SHINE: Record<KinShape, [number, number, number, number, number]> = {
+  circle: [36, 28, 20, 13, -30],
+  arch: [34, 30, 18, 11, -30],
+  tri: [44, 30, 11, 15, 25],
+  pill: [40, 22, 12, 16, -10],
+  odd: [38, 32, 18, 12, -16],
+};
+
+// Gradient ids must not clash between the server-built page and kin drawn later in the browser.
+const PREFIX = 'k' + Math.random().toString(36).slice(2, 7);
+let uid = 0;
+const mix = (c: string, with_: string, pct: number) => `color-mix(in oklch, ${c}, ${with_} ${pct}%)`;
 
 export function kinSvg(o: KinOptions): string {
   const eye = o.eye ?? 'var(--color-eye)';
@@ -69,12 +94,48 @@ export function kinSvg(o: KinOptions): string {
   const r = o.eyeSize ?? 8.5;
   const [lx, ly] = o.look ?? [0, 0];
   const spots = eyeSpots(o.shape, o.eyes ?? 2);
+  const deep = o.flat === false; // the site uses the flat kin; clay only when asked for (see /kintest)
+  const id = `${PREFIX}${++uid}`;
+
+  // depth, matte clay like a soft toy: the light follows the body's own outline, not a ball.
+  // an even body, a soft glow inside the top edge, a soft shade inside the bottom edge, a dull broad sheen. no shadows
+  const body = deep ? BODY[o.shape] : BODY_FLAT[o.shape];
+  const defs = deep
+    ? `<defs>` +
+      `<clipPath id="${id}c">${body}</clipPath>` +
+      `<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>` +
+      `<filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>` +
+      `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${mix(o.fill, 'white', 16)}"/><stop offset=".55" style="stop-color:${o.fill}"/><stop offset="1" style="stop-color:${mix(o.fill, 'black', 8)}"/></linearGradient>` +
+      `<radialGradient id="${id}e" cx=".42" cy=".36" r=".7"><stop offset=".6" style="stop-color:${eye}"/><stop offset="1" style="stop-color:${mix(eye, pupil, 16)}"/></radialGradient>` +
+      `</defs>`
+    : '';
+  const bodyFill = deep ? `url(#${id}b)` : o.fill;
+  const eyeFill = deep ? `url(#${id}e)` : eye;
+
   const eyes = spots
-    .map(
-      ([x, y]) =>
-        `<g class="kin-eye"><circle cx="${x}" cy="${y}" r="${r}" fill="${eye}"/><circle class="kin-pupil" cx="${(x + lx * r * 0.45).toFixed(1)}" cy="${(y + ly * r * 0.45).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${pupil}"/></g>`,
-    )
+    .map(([x, y]) => {
+      const px = (x + lx * r * 0.45).toFixed(1);
+      const py = (y + ly * r * 0.45).toFixed(1);
+      const glint = deep ? `<circle cx="${(+px - r * 0.17).toFixed(1)}" cy="${(+py - r * 0.19).toFixed(1)}" r="${(r * 0.15).toFixed(1)}" fill="white" opacity=".85"/>` : '';
+      return `<g class="kin-eye"><circle cx="${x}" cy="${y}" r="${r}" fill="${eyeFill}"/><g class="kin-pupil"><circle cx="${px}" cy="${py}" r="${(r * 0.5).toFixed(1)}" fill="${pupil}"/>${glint}</g></g>`;
+    })
     .join('');
+  // specs: round frames around two eyes, a bridge, little arms to the sides of the face
+  let specs = '';
+  if ((o.specs ?? o.shape === 'pill') && spots.length === 2) {
+    const [[ax, ay], [bx, by]] = spots;
+    const lr = r + 4;
+    const sw = 2.8;
+    const glare = deep
+      ? `<g fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity=".6"><path d="M${ax - lr * 0.62} ${ay - lr * 0.28}a${lr * 0.7} ${lr * 0.7} 0 0 1 ${lr * 0.42} ${-lr * 0.42}"/><path d="M${bx - lr * 0.62} ${by - lr * 0.28}a${lr * 0.7} ${lr * 0.7} 0 0 1 ${lr * 0.42} ${-lr * 0.42}"/></g>`
+      : '';
+    specs =
+      `<g class="kin-specs" fill="none" stroke="${pupil}" stroke-width="${sw}" stroke-linecap="round">` +
+      `<circle cx="${ax}" cy="${ay}" r="${lr}"/><circle cx="${bx}" cy="${by}" r="${lr}"/>` +
+      `<path d="M${ax + lr} ${ay - 1}q${(bx - ax - 2 * lr) / 2} -4 ${bx - ax - 2 * lr} 0"/>` +
+      `<path d="M${ax - lr} ${ay - 1}h-5M${bx + lr} ${by - 1}h5"/>` +
+      `</g>${glare}`;
+  }
   const ys = spots.map((s) => s[1]);
   const my = Math.max(...ys) + r + 9;
   const mx = spots.reduce((a, s) => a + s[0], 0) / spots.length;
@@ -90,12 +151,22 @@ export function kinSvg(o: KinOptions): string {
   // antenna and sprout sit outside the 100 box, so the viewBox grows upward
   const top = o.extra === 'antenna' || o.extra === 'sprout' ? -22 : 0;
   let above = '';
-  if (o.extra === 'antenna') above = `<path d="M50 12V-10" stroke="${pupil}" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="-12" r="6" fill="${o.fill}" stroke="${pupil}" stroke-width="3"/>`;
+  if (o.extra === 'antenna') above = `<path d="M50 12V-10" stroke="${pupil}" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="-12" r="6" fill="${bodyFill}" stroke="${pupil}" stroke-width="3"/>`;
   if (o.extra === 'sprout') above = `<path d="M50 12c0-10 0-14 0-18" stroke="${pupil}" stroke-width="3.2" stroke-linecap="round"/><path d="M50 -4c-10 0-15-6-15-12 8 0 15 4 15 12zM50 -6c8 0 13-5 13-10-7 0-13 3-13 10z" fill="${pupil}"/>`;
+  const [sx, sy, srx, sry, st] = SHINE[o.shape];
+  const shine = deep ? `<g clip-path="url(#${id}c)"><ellipse cx="${sx}" cy="${sy}" rx="${srx}" ry="${sry}" transform="rotate(${st} ${sx} ${sy})" fill="white" opacity=".32" filter="url(#${id}g)"/></g>` : '';
+  const rim = deep
+    ? `<g clip-path="url(#${id}c)">` +
+      // shade: the outline nudged up and blurred, so it only shows inside the lower edge
+      `<g filter="url(#${id}f)" fill="none" stroke="${mix(o.fill, 'black', 26)}" stroke-width="14" transform="translate(-1 -9)">${body}</g>` +
+      // glow: the outline nudged down, so it only shows inside the upper edge
+      `<g filter="url(#${id}f)" fill="none" stroke="${mix(o.fill, 'white', 50)}" stroke-width="10" opacity=".7" transform="translate(1 10)">${body}</g>` +
+      `</g>`
+    : '';
   const t = `translate(50 50) rotate(${o.rotate ?? 0}) scale(${o.scale ?? 1}) translate(-50 -50)`;
   const title = o.title ? `<title>${o.title}</title>` : '';
   const role = o.title ? 'role="img"' : 'aria-hidden="true" focusable="false"';
-  return `<svg class="kin ${o.className ?? ''}" viewBox="-4 ${top - 4} 108 ${108 - top}" ${role} xmlns="http://www.w3.org/2000/svg">${title}<g transform="${t}">${above}<g fill="${o.fill}">${BODY[o.shape]}</g>${extra}${eyes}${mouth}</g></svg>`;
+  return `<svg class="kin ${o.className ?? ''}" viewBox="-4 ${top - 4} 108 ${108 - top}" ${role} xmlns="http://www.w3.org/2000/svg">${title}${defs}<g transform="${t}">${above}<g fill="${bodyFill}">${body}</g>${rim}${shine}${extra}${eyes}${specs}${mouth}</g></svg>`;
 }
 
 export const cssColor = (c: KinColor) => `var(--color-kin-${c})`;
