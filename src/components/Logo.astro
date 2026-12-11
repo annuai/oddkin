@@ -1,0 +1,66 @@
+---
+// The oddkin wordmark, drawn by the studio: solid geometric letters in ink,
+// and one orange o. The source file is src/assets/oddkin-logo-original.svg.
+// Hover the link around it and the kin run in to stand where the letters were.
+import { kinSvg, cssColor, SHAPE_COLOR, type KinShape } from '../scripts/kin';
+
+interface Props { class?: string; label?: string }
+const { class: cls = '', label = 'oddkin' } = Astro.props;
+
+// where each one comes running from (in % of the logo box) and how it lands
+const kin: { shape: KinShape; dx: number; dy: number; turn: number; look: [number, number] }[] = [
+  { shape: 'circle', dx: -60, dy: -90, turn: -40, look: [0.6, 0.2] },
+  { shape: 'pill', dx: -20, dy: 140, turn: 30, look: [0.4, -0.5] },
+  { shape: 'arch', dx: 10, dy: -150, turn: -25, look: [0, 0.6] },
+  { shape: 'tri', dx: 30, dy: 130, turn: 35, look: [-0.4, -0.5] },
+  { shape: 'odd', dx: 90, dy: -70, turn: 80, look: [-0.7, 0.3] },
+];
+---
+<span class={`logo ${cls}`}>
+  <svg class="wordmark" viewBox="0 0 2009.505 362.594" role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
+    <path class="wordmark-o" d="M0.262 176.691 C3.816 137.97 14.565 100.944 39.017 69.871 C57.379 46.537 80.963 30.934 107.566 18.554 C238.818 -42.525 380 54.701 365.321 200.501 C357.279 280.371 292.942 349.062 213.144 360.552 C115.639 374.591 18.714 315.215 3.765 214.393 C1.953 202.173 -0.876 189.088 0.262 176.691 Z" />
+    <g fill="currentColor">
+      <path d="M398.192 351.458 C395.587 335.805 396.988 319.773 396.869 303.93 C396.605 268.972 397.444 234.02 397.251 199.06 C397.007 154.809 399.809 110.537 398.886 66.196 C398.696 57.082 397.05 18.885 400.949 13.083 C404.981 7.082 429.23 9.51 436.526 9.436 C472.744 9.065 508.457 8.979 544.481 12.608 C572.571 15.438 603.399 21.98 628.168 36.036 C646.495 46.435 664.542 58.295 678.063 74.722 C729.225 136.88 715.487 232.893 663.484 289.713 C632.786 323.256 587.361 341.068 543.404 348.143 C513.977 352.88 485.018 352.198 455.329 352.18 C436.327 352.169 417.121 353.168 398.192 351.458 Z" />
+      <path d="M737.873 13.311 C740.188 12.411 742.333 10.551 744.756 10.057 C751.212 8.74 758.687 9.739 765.274 9.628 C781.513 9.356 797.764 9.011 814.006 9.204 C885.635 10.057 962.856 16.15 1014.249 72.465 C1034.432 94.582 1043.741 124.546 1046.393 153.664 C1047.345 164.109 1048.829 174.333 1048.052 184.887 C1043.588 245.517 1005.245 298.964 951.901 326.813 C903.408 352.128 848.075 352.407 794.81 352.309 C775.184 352.273 755.338 353.183 735.775 351.505 C733.418 335.479 734.547 319.257 734.689 303.099 C734.906 278.317 735.101 253.544 735.445 228.766 C736.442 156.942 736.634 85.157 737.873 13.311 Z" />
+      <path d="M1888.506 346.242 C1887.015 320.381 1893.481 284.521 1880.412 261.583 C1859.215 224.378 1801.238 227.211 1782.775 265.426 C1771.626 288.503 1778.445 320.431 1776.175 345.787 C1747.668 348.773 1718.501 346.711 1689.868 346.88 C1682.817 346.922 1664.472 349.266 1659.529 344.222 C1653.934 338.512 1656.95 324.897 1657.085 317.603 C1657.528 293.686 1656.812 269.736 1657.085 245.812 C1657.483 210.842 1654.958 175.459 1664.713 141.495 C1682.417 79.855 1730.826 32.451 1791.898 14.003 C1804.751 10.121 1818.763 6.86 1832.227 6.565 C1911.813 4.818 1981.901 50.584 2002.585 128.82 C2012.011 164.474 2009.098 204.009 2009.022 240.562 C2008.969 265.919 2008.583 291.257 2008.553 316.608 C2008.543 324.166 2011.581 338.923 2005.388 344.56 C2000.341 349.153 1981.146 346.739 1974.098 346.739 C1945.565 346.739 1917.023 347.577 1888.506 346.242 Z" />
+      <path d="M1410.011 19.295 C1395.535 37.511 1377.38 53.496 1361.105 70.149 C1325.944 106.127 1290.435 142.041 1256.386 179.074 C1285.101 208.686 1314.453 237.792 1342.947 267.628 C1353.248 278.414 1363.096 289.588 1373.651 300.137 C1378.489 304.973 1411.828 337.985 1411.332 341.501 C1410.641 346.394 1397.876 344.355 1394.281 344.382 C1375.328 344.522 1356.37 344.602 1337.417 344.616 C1276.051 344.662 1214.683 344.523 1153.317 344.488 C1143.106 344.482 1091.623 346.854 1086.248 342.883 C1080.752 338.821 1083.048 289.385 1083.107 280.004 C1083.499 216.988 1083.25 153.948 1083.218 90.929 C1083.211 76.477 1083.26 62.022 1083.129 47.57 C1083.068 40.811 1081.894 32.966 1083.253 26.331 C1083.703 24.133 1084.712 21.939 1086.758 20.827 C1091.411 18.297 1165.289 19.724 1176.75 19.703 C1254.491 19.557 1332.279 20.514 1410.011 19.295 Z" />
+      <path d="M1611.252 21.177 C1612.658 75.593 1610.633 130.135 1610.91 184.57 C1611.067 215.136 1610.782 245.701 1610.888 276.267 C1610.967 299.046 1611.849 322 1610.147 344.731 C1587.327 349.116 1559.933 346.77 1536.529 346.712 C1512.963 346.654 1488.703 348.379 1465.292 345.767 C1463.291 321.668 1464.826 297.004 1464.874 272.817 C1464.985 216.901 1466.19 161 1466.075 105.074 C1466.051 93.431 1463.729 27.228 1468.427 22.022 C1472.333 17.694 1497.308 19.488 1503.897 19.543 C1527.829 19.742 1551.76 19.274 1575.691 19.495 C1587.525 19.605 1599.635 18.774 1611.252 21.177 Z" />
+    </g>
+  </svg>
+  <span class="logo-kin" aria-hidden="true">
+    {kin.map((k, i) => (
+      <span
+        class="logo-kin-member"
+        style={`--i:${i};--dx:${k.dx}%;--dy:${k.dy}%;--turn:${k.turn}deg`}
+        set:html={kinSvg({ shape: k.shape, fill: cssColor(SHAPE_COLOR[k.shape]), look: k.look })}
+      />
+    ))}
+  </span>
+</span>
+
+<style>
+  .logo { position: relative; display: block; }
+  .wordmark { display: block; width: 100%; height: auto; color: var(--color-ink); overflow: visible; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-out); }
+  .wordmark-o { fill: var(--color-accent); }
+
+  /* the kin stand in a row; on devices that can hover they wait off-stage until the logo is hovered */
+  .logo-kin { position: absolute; inset: -8% 0; display: none; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+  .logo-kin-member { display: block; width: 19%; }
+  .logo-kin-member :global(.kin) { width: 100%; height: auto; overflow: visible; }
+
+  @media (hover: hover) {
+    .logo-kin { display: flex; }
+    .logo-kin-member { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(0); transition: transform var(--dur-short) var(--ease-in); }
+    /* hover: letters step back, the kin run in, one after another */
+    :global(a:hover) > .logo .wordmark { opacity: 0; transform: scale(0.92); }
+    :global(a:hover) > .logo .logo-kin-member { transform: none; transition: transform var(--dur-long) var(--ease-out) calc(var(--i) * 45ms); }
+  }
+  /* keyboard focus shows the swap at once, no travel */
+  :global(a:focus-visible) > .logo .wordmark { opacity: 0; transition: none; }
+  :global(a:focus-visible) > .logo .logo-kin { display: flex; }
+  :global(a:focus-visible) > .logo .logo-kin-member { transform: none; transition: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(a:hover) > .logo .logo-kin-member { transition: none; }
+  }
+</style>

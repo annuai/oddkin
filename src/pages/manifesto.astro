@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { kinSvg } from '../scripts/kin';
+import { manifesto, site } from '../site';
+---
+<Layout title="The oddkin manifesto" description="Six things a small studio of odd people believes about making meaningful things.">
+  <article class="manifesto container">
+    <header class="manifesto-head">
+      <h1>The oddkin manifesto</h1>
+      <p class="manifesto-lead">What a family of odd people holds each other to.</p>
+    </header>
+    <ol class="manifesto-list">
+      {manifesto.map((m) => (
+        <li>
+          <h2>{m.title}</h2>
+          <p>{m.body}</p>
+        </li>
+      ))}
+    </ol>
+    <footer class="manifesto-end">
+      <span class="manifesto-kin" set:html={kinSvg({ shape: 'odd', fill: 'var(--color-accent)', look: [-0.6, -0.4], mouth: 'smile' })} />
+      <p class="manifesto-sign">We are oddkin.</p>
+      <a class="btn btn-primary" href={`mailto:${site.email}`}>Make something with us</a>
+    </footer>
+  </article>
+</Layout>

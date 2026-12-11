@@ -1,0 +1,85 @@
+---
+// The oddkin type document: the chosen face, its roles, and the faces it beat.
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/instrument-sans/wdth.css';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/host-grotesk';
+import Layout from '../layouts/Layout.astro';
+
+const roles = [
+  { name: 'Poster', spec: '500, 9.25rem, -0.035em, line 0.92', cls: 't-poster', text: 'Odd people.' },
+  { name: 'Statement', spec: '800 italic, expanded 125, -0.04em', cls: 't-statement', text: 'We are all 90s kids.' },
+  { name: 'Section', spec: '500, 4.25rem, -0.035em', cls: 't-section', text: 'Products, brands, screens and objects.' },
+  { name: 'Title', spec: '500, 2rem, -0.025em', cls: 't-title', text: 'Spot the odd one' },
+  { name: 'Lead', spec: '400, 1.375rem, line 1.45', cls: 't-lead', text: 'oddkin is a small studio of kindred misfits making products, brands and websites.' },
+  { name: 'Body', spec: '400, 1.0625rem, line 1.55', cls: 't-body', text: 'Each of us was the one who didn’t quite fit. We stopped trying to. Different is where the good ideas live.' },
+  { name: 'Small', spec: '400, 0.875rem, +0.005em, tabular figures', cls: 't-small', text: 'hello@oddkin.in   01 02 03 04 05   30.0 s left' },
+];
+const widths = [62, 75, 87, 100, 112, 125];
+const rivals = [
+  ['Mona Sans', "'Mona Sans Variable'", 560],
+  ['Geist', "'Geist Variable'", 520],
+  ['Instrument Sans', "'Instrument Sans Variable'", 520],
+  ['Bricolage Grotesque', "'Bricolage Grotesque Variable'", 520],
+  ['Schibsted Grotesk', "'Schibsted Grotesk Variable'", 520],
+  ['Host Grotesk', "'Host Grotesk Variable'", 500],
+];
+---
+<Layout title="Type, oddkin" description="The oddkin type document: one family, Archivo, and how it is set." noindex>
+  <article class="type-doc container">
+    <header class="type-head">
+      <h1>Type</h1>
+      <p class="type-lead">One family does everything: Archivo, from the Omnibus-Type foundry, free under the SIL Open Font License. Two axes do the work: weight 100 to 900 and width 62 to 125. No serif.</p>
+    </header>
+
+    <section class="type-block" aria-labelledby="roles-title">
+      <h2 id="roles-title" class="type-h2">Roles</h2>
+      <dl class="type-roles">
+        {roles.map((r) => (
+          <div class="type-role">
+            <dt><span class="type-role-name">{r.name}</span><span class="type-spec">{r.spec}</span></dt>
+            <dd class={r.cls}>{r.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="type-block" aria-labelledby="widths-title">
+      <h2 id="widths-title" class="type-h2">Widths</h2>
+      <ul class="type-widths">
+        {widths.map((w) => (
+          <li><span class="type-spec">wdth {w}</span><span class="type-width" style={`font-variation-settings: "wdth" ${w}`}>oddkin</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="type-block" aria-labelledby="rules-title">
+      <h2 id="rules-title" class="type-h2">Rules</h2>
+      <ol class="type-rules">
+        <li>Three weights: 400 for reading, 500 for headings, 800 only for the statement.</li>
+        <li>Big type gets tighter: -0.035em at poster size, -0.025em for titles, a hair open for small text.</li>
+        <li>Expanded italic is for one line per page, the loud one.</li>
+        <li>Sentence case everywhere. No tracked capitals, no small caps.</li>
+        <li>Figures that line up are tabular.</li>
+      </ol>
+    </section>
+
+    <section class="type-block" aria-labelledby="rivals-title">
+      <h2 id="rivals-title" class="type-h2">Faces we tried</h2>
+      <div class="type-rivals">
+        <div class="type-rival is-chosen">
+          <p class="type-spec">Archivo, chosen</p>
+          <p class="type-rival-head" style="font-family: var(--font-display); font-weight: 520">Odd people, building meaningful things.</p>
+        </div>
+        {rivals.map(([n, f, w]) => (
+          <div class="type-rival">
+            <p class="type-spec">{n}</p>
+            <p class="type-rival-head" style={`font-family: ${f}; font-weight: ${w}`}>Odd people, building meaningful things.</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</Layout>

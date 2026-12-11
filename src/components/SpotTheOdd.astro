@@ -1,0 +1,169 @@
+---
+// Game one: a grid of identical kin, except one. Find it before the clock runs out.
+---
+<article class="game" data-spot aria-labelledby="spot-title">
+  <header class="game-head">
+    <h3 id="spot-title" class="game-title">Spot the odd one</h3>
+    <p class="game-rule">One of them is different. Find it. It gets harder.</p>
+  </header>
+
+  <div class="game-board spot-board" data-spot-board>
+    <div class="game-intro" data-spot-intro>
+      <p class="game-big" data-spot-headline>30 seconds. How odd is your eye?</p>
+      <button type="button" class="btn btn-primary-alt" data-spot-start>Start</button>
+    </div>
+    <div class="spot-grid" data-spot-grid hidden></div>
+  </div>
+
+  <footer class="game-meta">
+    <p><span class="num" data-spot-score>0</span> found</p>
+    <p><span class="num" data-spot-time>30.0</span> s left</p>
+    <p>Best <span class="num" data-spot-best>0</span></p>
+  </footer>
+  <p class="visually-hidden" aria-live="polite" data-spot-status></p>
+</article>
+
+<script>
+  import { kinSvg, SHAPES, SHAPE_COLOR, type KinShape } from '../scripts/kin';
+
+  const root = document.querySelector<HTMLElement>('[data-spot]')!;
+  const grid = root.querySelector<HTMLElement>('[data-spot-grid]')!;
+  const intro = root.querySelector<HTMLElement>('[data-spot-intro]')!;
+  const headline = root.querySelector<HTMLElement>('[data-spot-headline]')!;
+  const startBtn = root.querySelector<HTMLButtonElement>('[data-spot-start]')!;
+  const scoreEl = root.querySelector<HTMLElement>('[data-spot-score]')!;
+  const timeEl = root.querySelector<HTMLElement>('[data-spot-time]')!;
+  const bestEl = root.querySelector<HTMLElement>('[data-spot-best]')!;
+  const status = root.querySelector<HTMLElement>('[data-spot-status]')!;
+
+  const KEY = 'oddkin.spot.best';
+  const LIMIT = 30;
+  let best = Number(localStorage.getItem(KEY) || 0);
+  bestEl.textContent = String(best);
+
+  // Read the kin colours from the design tokens, so the game and the page never drift apart.
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string) => css.getPropertyValue(name).trim();
+  const parse = (v: string) => {
+    const m = v.match(/oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+([\d.]+)/);
+    return m ? { l: +m[1], c: +m[2], h: +m[3] } : { l: 70, c: 0.12, h: 235 };
+  };
+  const colourOf = (shape: KinShape) => {
+    const c = SHAPE_COLOR[shape];
+    return parse(token(c === 'odd' ? '--color-accent' : `--color-kin-${c}`));
+  };
+  const ok = (o: { l: number; c: number; h: number }) => `oklch(${o.l.toFixed(1)}% ${o.c} ${o.h})`;
+
+  let score = 0;
+  let left = LIMIT;
+  let timer = 0;
+  let last = 0;
+  let playing = false;
+
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+
+  function round() {
+    const n = Math.min(3 + Math.floor(score / 3), 7);
+    const ease = Math.max(0.18, 1 - score * 0.07); // how different the odd one is
+    const shape = pick(SHAPES);
+    const base = colourOf(shape);
+    const kind = pick(['colour', 'size', 'turn', 'look'] as const);
+    const look: [number, number] = [pick([-0.8, 0, 0.8]), pick([-0.6, 0.6])];
+    const odd = Math.floor(Math.random() * n * n);
+
+    grid.style.setProperty('--n', String(n));
+    grid.replaceChildren();
+    for (let i = 0; i < n * n; i++) {
+      const isOdd = i === odd;
+      const opt = {
+        shape,
+        fill: ok(base),
+        look,
+        scale: 0.86,
+        rotate: 0,
+      };
+      if (isOdd) {
+        if (kind === 'colour') opt.fill = ok({ ...base, l: base.l + (base.l > 75 ? -1 : 1) * 16 * ease });
+        if (kind === 'size') opt.scale = 0.86 * (1 - 0.3 * ease);
+        if (kind === 'turn') opt.rotate = (Math.random() < 0.5 ? -1 : 1) * 40 * ease;
+        if (kind === 'look') opt.look = [-look[0] || 0.8, -look[1]];
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'spot-cell';
+      b.setAttribute('aria-label', `Kin ${i + 1}`);
+      b.innerHTML = kinSvg(opt);
+      b.addEventListener('click', () => choose(b, isOdd));
+      grid.append(b);
+    }
+  }
+
+  function choose(b: HTMLButtonElement, right: boolean) {
+    if (!playing) return;
+    if (right) {
+      score++;
+      scoreEl.textContent = String(score);
+      status.textContent = `Found it. ${score} so far.`;
+      round();
+    } else {
+      left = Math.max(0, left - 3);
+      b.classList.remove('is-wrong');
+      void b.offsetWidth;
+      b.classList.add('is-wrong');
+      status.textContent = 'Not that one. Three seconds off.';
+    }
+  }
+
+  function tick(now: number) {
+    if (!playing) return;
+    left = Math.max(0, left - (now - last) / 1000);
+    last = now;
+    timeEl.textContent = left.toFixed(1);
+    if (left <= 0) return end();
+    timer = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    score = 0;
+    left = LIMIT;
+    playing = true;
+    scoreEl.textContent = '0';
+    intro.hidden = true;
+    grid.hidden = false;
+    round();
+    (grid.firstElementChild as HTMLElement | null)?.focus();
+    last = performance.now();
+    timer = requestAnimationFrame(tick);
+  }
+
+  function end() {
+    playing = false;
+    cancelAnimationFrame(timer);
+    timeEl.textContent = '0.0';
+    const record = score > best;
+    if (record) {
+      best = score;
+      localStorage.setItem(KEY, String(best));
+      bestEl.textContent = String(best);
+    }
+    const verdict =
+      score === 0 ? 'Zero. Are you sure you are odd?' :
+      score < 6 ? `${score} found. Nicely odd.` :
+      score < 12 ? `${score} found. Properly odd.` :
+      `${score} found. You are one of us.`;
+    headline.textContent = record && score > 0 ? `${verdict} New best.` : verdict;
+    startBtn.textContent = 'Play again';
+    grid.hidden = true;
+    intro.hidden = false;
+    status.textContent = headline.textContent;
+    startBtn.focus();
+  }
+
+  startBtn.addEventListener('click', start);
+  // pause the clock if the tab is hidden, so nobody loses a run to a notification
+  document.addEventListener('visibilitychange', () => {
+    if (!playing) return;
+    if (document.hidden) cancelAnimationFrame(timer);
+    else { last = performance.now(); timer = requestAnimationFrame(tick); }
+  });
+</script>

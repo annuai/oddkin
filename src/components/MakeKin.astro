@@ -1,0 +1,108 @@
+---
+// Game two: roll a new member of the family, name it, keep it.
+---
+<article class="game" data-make aria-labelledby="make-kin-title">
+  <header class="game-head">
+    <h3 id="make-kin-title" class="game-title">Make your oddkin</h3>
+    <p class="game-rule">Roll a misfit. Rename it. Take it home.</p>
+  </header>
+
+  <div class="game-board make-board">
+    <div class="make-stage" data-make-stage></div>
+    <label class="kin-name-field">
+      <span class="visually-hidden">Name your oddkin</span>
+      <input type="text" name="kin-name" autocomplete="off" spellcheck="false" maxlength="28" data-make-name />
+    </label>
+  </div>
+
+  <footer class="game-meta make-actions">
+    <button type="button" class="btn btn-primary-alt" data-make-roll>Roll another</button>
+    <button type="button" class="btn btn-quiet" data-make-save>Download</button>
+  </footer>
+  <div class="make-family" data-make-family aria-label="Your oddkin so far" role="list"></div>
+</article>
+
+<script>
+  import { kinSvg, SHAPES, COLORS, type KinOptions } from '../scripts/kin';
+
+  const root = document.querySelector<HTMLElement>('[data-make]')!;
+  const stage = root.querySelector<HTMLElement>('[data-make-stage]')!;
+  const nameInput = root.querySelector<HTMLInputElement>('[data-make-name]')!;
+  const family = root.querySelector<HTMLElement>('[data-make-family]')!;
+
+  const css = getComputedStyle(document.documentElement);
+  const token = (n: string) => css.getPropertyValue(n).trim();
+  const colour = (c: string) => token(c === 'odd' ? '--color-accent' : `--color-kin-${c}`);
+
+  const first = ['Wobbly', 'Sir', 'Tiny', 'Captain', 'Lumpy', 'Professor', 'Little', 'Grand', 'Sleepy', 'Doctor', 'Auntie', 'Major'];
+  const last = ['Gus', 'Pip', 'Moss', 'Bean', 'Noodle', 'Fig', 'Ottoline', 'Biscuit', 'Pebble', 'Mango', 'Turnip', 'Zuzu'];
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+
+  let current: KinOptions;
+  const made: { opt: KinOptions; name: string }[] = [];
+
+  function roll() {
+    current = {
+      shape: pick(SHAPES),
+      fill: colour(pick(COLORS)),
+      eye: token('--color-eye'),
+      pupil: token('--color-pupil'),
+      eyes: pick([1, 2, 2, 2, 3] as const),
+      eyeSize: pick([7, 8.5, 10, 12]),
+      look: [pick([-0.8, -0.3, 0, 0.3, 0.8]), pick([-0.6, 0, 0.5])],
+      mouth: pick(['none', 'line', 'o', 'smile', 'smile'] as const),
+      extra: pick(['none', 'antenna', 'sprout', 'cheeks'] as const),
+      rotate: pick([-8, -4, 0, 0, 4, 8]),
+    };
+    const name = `${pick(first)} ${pick(last)}`;
+    nameInput.value = name;
+    stage.innerHTML = kinSvg({ ...current, title: name });
+    stage.firstElementChild?.classList.add('is-new');
+    made.unshift({ opt: current, name });
+    if (made.length > 6) made.pop();
+    family.replaceChildren(
+      ...made.map((m) => {
+        const d = document.createElement('div');
+        d.setAttribute('role', 'listitem');
+        d.className = 'make-family-item';
+        d.innerHTML = kinSvg({ ...m.opt, title: m.name });
+        return d;
+      }),
+    );
+  }
+
+  nameInput.addEventListener('input', () => {
+    if (made[0]) made[0].name = nameInput.value;
+  });
+
+  async function save() {
+    const size = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = token('--color-paper');
+    ctx.fillRect(0, 0, size, size);
+    const svg = kinSvg(current).replace('<svg ', `<svg width="640" height="640" `);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    ctx.drawImage(img, (size - 640) / 2, 110, 640, 640);
+    await document.fonts.ready;
+    ctx.fillStyle = token('--color-ink');
+    ctx.textAlign = 'center';
+    ctx.font = `500 84px ${token("--font-display")}`;
+    ctx.fillText(nameInput.value || 'An oddkin', size / 2, 880);
+    ctx.font = `600 34px ${token('--font-body')}`;
+    ctx.fillStyle = token('--color-muted');
+    ctx.fillText('a member of the oddkin family', size / 2, 950);
+    const a = document.createElement('a');
+    a.download = `${(nameInput.value || 'oddkin').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  root.querySelector('[data-make-roll]')!.addEventListener('click', roll);
+  root.querySelector('[data-make-save]')!.addEventListener('click', save);
+  roll();
+</script>

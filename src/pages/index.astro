@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SpotTheOdd from '../components/SpotTheOdd.astro';
+import MakeKin from '../components/MakeKin.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import { kinSvg, cssColor, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../scripts/kin';
+import { site, manifesto, disciplines } from '../site';
+
+// The family, lined up for a school photo. One of them didn't get the memo.
+const family: { shape: KinShape; size: number; rotate: number; lift: number }[] = [
+  { shape: 'circle', size: 1, rotate: 0, lift: 0 },
+  { shape: 'pill', size: 1.12, rotate: -4, lift: 0 },
+  { shape: 'arch', size: 0.96, rotate: 0, lift: 0 },
+  { shape: 'tri', size: 1, rotate: 0, lift: 0 },
+  { shape: 'odd', size: 0.9, rotate: 0, lift: 18 },
+];
+---
+<Layout>
+  <!-- Hero: one big sentence, then the family -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <h1 id="hero-title">Odd people, building meaningful things.</h1>
+    <div class="hero-foot">
+      <div class="kin-row" data-kin-stage>
+        {family.map((k) => (
+          <button
+            type="button"
+            class={`kin-member kin-${k.shape}`}
+            style={`--s:${k.size};--r:${k.rotate}deg;--lift:${k.lift}px`}
+            aria-label={`Say hi to ${SHAPE_NAME[k.shape]}`}
+            data-kin-member
+          >
+            <Fragment set:html={kinSvg({ shape: k.shape, fill: cssColor(SHAPE_COLOR[k.shape]) })} />
+          </button>
+        ))}
+        <p class="kin-caption" aria-live="polite" data-kin-caption>Meet the kin. Click one to say hi.</p>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-sub">{site.description}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={`mailto:${site.email}`}>Say hello</a>
+          <a class="link-quiet" href="/manifesto">Read the manifesto</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The statement -->
+  <section class="nineties" aria-labelledby="nineties-title">
+    <div class="container nineties-inner">
+      <h2 id="nineties-title" class="nineties-title">We are all 90s&nbsp;kids.</h2>
+      <div class="nineties-copy">
+        <p>Raised on dial-up tones, Saturday morning cartoons and cassettes rewound with a pencil.</p>
+        <p>We still make things the way the early internet felt: curious, handmade and a little&nbsp;strange.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The name -->
+  <section class="noun container" aria-labelledby="noun-title">
+    <div class="noun-head">
+      <h2 id="noun-title" class="noun-word">oddkin</h2>
+      <p class="noun-kind">noun, plural oddkin</p>
+    </div>
+    <ol class="noun-defs">
+      <li>A family of misfits. People who never quite fit the mould, and stopped trying.</li>
+      <li>Kindred spirits who would rather be different, together.</li>
+      <li>A small studio of the above, making things that matter.</li>
+    </ol>
+  </section>
+
+  <!-- What we make -->
+  <section class="make container" id="make" aria-labelledby="make-title">
+    <h2 id="make-title" class="section-title">Products, brands, screens and&nbsp;objects.</h2>
+    <ul class="make-list">
+      {disciplines.map((d, i) => (
+        <li class="make-row">
+          <span class="make-num num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="make-kin" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [0.6, -0.2] })} />
+          <h3 class="make-name">{d.name}</h3>
+          <p class="make-line">{d.line}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Work, honestly: there is some, it's just not public yet -->
+  <section class="work container" aria-labelledby="work-title">
+    <div class="work-card">
+      <h2 id="work-title" class="section-title">Our work is under&nbsp;wraps.</h2>
+      <div class="work-body">
+      <p class="work-redacted">
+        Right now we are designing
+        <span class="redact" tabindex="0" aria-label="redacted">a nice try</span>
+        for a
+        <span class="redact" tabindex="0" aria-label="redacted">very curious</span>
+        team, building a
+        <span class="redact" tabindex="0" aria-label="redacted">secret, sorry</span>
+        and naming something you will
+        <span class="redact redact-end" tabindex="0" aria-label="redacted">see soon</span>.
+      </p>
+      <p class="work-note">Our first projects go public soon. Want an early look? We’ll show you over coffee.</p>
+      <a class="link-strong" href={`mailto:${site.email}?subject=A%20private%20look`}>Ask for a private look</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manifesto teaser: the one dark field -->
+  <section class="field" aria-labelledby="believe-title">
+    <div class="container field-inner">
+      <h2 id="believe-title" class="section-title">Six things we&nbsp;believe.</h2>
+      <ol class="believe">
+        {manifesto.map((m) => <li>{m.title}</li>)}
+      </ol>
+      <a class="link-strong on-field" href="/manifesto">Read the whole manifesto</a>
+    </div>
+  </section>
+
+  <!-- Play -->
+  <section class="play container" id="play" aria-labelledby="play-title">
+    <h2 id="play-title" class="section-title">Take a break. Play with the&nbsp;kin.</h2>
+    <div class="play-grid">
+      <SpotTheOdd />
+      <MakeKin />
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="hello container" aria-labelledby="hello-title">
+    <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
+    <p class="hello-sub">Big, small or plainly strange, tell us about it.</p>
+    <div class="hello-mail">
+      <a class="hello-link" href={`mailto:${site.email}`}>{site.email}</a>
+      <CopyEmail email={site.email} />
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // The hero kin watch your pointer, and blink when you say hi.
+  const stage = document.querySelector<HTMLElement>('[data-kin-stage]');
+  const caption = document.querySelector<HTMLElement>('[data-kin-caption]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lines: Record<string, string> = {
+    'kin-circle': 'Bo says hi. Bo is round and proud of it.',
+    'kin-arch': 'Dot says hi. Dot is mostly a doorway.',
+    'kin-tri': 'Pip says hi. Pip has a point.',
+    'kin-pill': 'Lu says hi. Lu is tall for a pill.',
+    'kin-odd': 'Ziggy says hi. Ziggy is the odd one, and loves it.',
+  };
+  if (stage) {
+    const pupils = [...stage.querySelectorAll<SVGCircleElement>('.kin-pupil')];
+    let frame = 0;
+    let px = 0;
+    let py = 0;
+    const look = () => {
+      frame = 0;
+      for (const p of pupils) {
+        const eye = p.previousElementSibling as SVGCircleElement;
+        const b = eye.getBoundingClientRect();
+        const dx = px - (b.left + b.width / 2);
+        const dy = py - (b.top + b.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / 220);
+        const reach = (b.width / 2) * 0.42;
+        p.style.transform = `translate(${((dx / d) * k * reach).toFixed(2)}px, ${((dy / d) * k * reach).toFixed(2)}px)`;
+      }
+    };
+    if (!still) {
+      addEventListener('pointermove', (e) => {
+        px = e.clientX;
+        py = e.clientY;
+        if (!frame) frame = requestAnimationFrame(look);
+      }, { passive: true });
+    }
+    stage.querySelectorAll<HTMLButtonElement>('[data-kin-member]').forEach((b) => {
+      b.addEventListener('click', () => {
+        b.classList.remove('is-blinking');
+        void b.offsetWidth;
+        b.classList.add('is-blinking');
+        const key = [...b.classList].find((c) => c in lines);
+        if (caption && key) caption.textContent = lines[key];
+      });
+    });
+  }
+
+  // Redacted words show a little joke, then hide again.
+  document.querySelectorAll<HTMLElement>('.redact').forEach((r) => {
+    r.addEventListener('click', () => r.classList.toggle('is-peeking'));
+  });
+</script>

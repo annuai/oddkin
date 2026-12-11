@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { site } from '../site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { noindex = false, title = `oddkin, a studio of odd people building meaningful things`, description = site.description } = Astro.props;
+const path = Astro.url.pathname;
+const home = path === '/' ? '' : '/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f2c3a5" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(path, site.url)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="container nav-inner">
+        <a class="nav-logo" href="/" aria-label="oddkin, home"><Logo /></a>
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href={`${home}#make`}>Make</a></li>
+            <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
+            <li><a href={`${home}#play`}>Play</a></li>
+            <li><a href={`mailto:${site.email}`} class="nav-hello">Say hello</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="container foot-inner">
+        <a class="foot-logo" href="/" aria-label="oddkin, home"><Logo /></a>
+        <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
+        <ul class="foot-links">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href="/manifesto">Manifesto</a></li>
+          <li><a href={`${home}#play`}>Play</a></li>
+          <li><a href="/type">Type</a></li>
+        </ul>
+        <p class="foot-small">© {new Date().getFullYear()} oddkin. Made by hand, by misfits.</p>
+      </div>
+    </footer>
+  </body>
+</html>

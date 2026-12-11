@@ -1,0 +1,21 @@
+---
+interface Props { email: string }
+const { email } = Astro.props;
+---
+<button type="button" class="btn btn-quiet copy-email" data-copy={email}>
+  <span data-copy-label>Copy email</span>
+</button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    const label = b.querySelector<HTMLElement>('[data-copy-label]')!;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Press Ctrl C';
+      }
+      setTimeout(() => (label.textContent = 'Copy email'), 1800);
+    });
+  });
+</script>
