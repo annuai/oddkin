@@ -313,3 +313,10 @@ main:has(> .hello:last-child) + .foot { margin-top: 0; border-top: 0; }
   .nav-menu, .nav[data-open] .nav-menu, .nav-menu .nav-links li, .nav-toggle-lines span { transition: none; transform: none; }
 }
 .play-page { padding-top: var(--space-xl); }
+
+/* ---------- phone hero: the family stands at the bottom of the first screen ---------- */
+@media (max-width: 40rem) {
+  .hero { min-height: calc(100svh - 76px); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; padding-bottom: var(--space-lg); }
+  .hero-foot { grid-template-rows: auto minmax(0, 1fr); }
+  .kin-row { align-self: end; }
+}
