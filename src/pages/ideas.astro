@@ -437,12 +437,6 @@ const congaOrder = ['circle', 'pill', 'arch', 'tri', 'odd'] as const;
 /* 04 stamps */
 .demo-stamp { cursor: crosshair; user-select: none; touch-action: none; }
 .demo-stamp.has-stamps .demo-hint { opacity: 0; }
-.stamp { position: absolute; width: 84px; transform: translate(-50%, -50%) rotate(var(--turn)); pointer-events: none; animation: stamp-dry 3.2s var(--ease-in) forwards; }
-.stamp > span { position: absolute; inset: 0; }
-.stamp-b { transform: translate(7px, 6px); }
-.stamp .kin { width: 100%; height: auto; overflow: visible; display: block; }
-.stamp-a { position: relative !important; }
-@keyframes stamp-dry { 0% { transform: translate(-50%, -50%) rotate(var(--turn)) scale(1.18); opacity: 0.2; } 8% { transform: translate(-50%, -50%) rotate(var(--turn)) scale(1); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(var(--turn)) scale(1); opacity: 0; } }
 
 /* 05 90s lens */
 .demo-lens { cursor: none; }
@@ -495,11 +489,6 @@ const congaOrder = ['circle', 'pill', 'arch', 'tri', 'odd'] as const;
 .demo-odd { display: grid; place-items: center; align-content: center; gap: var(--space-lg); }
 .odd-keys { display: flex; gap: var(--space-xs); }
 .odd-keys kbd { font: inherit; font-size: var(--text-3xl); font-weight: var(--weight-display); min-width: 1.5em; text-align: center; padding: var(--space-2xs) var(--space-sm); border: 1.5px solid var(--color-ink); border-bottom-width: 5px; border-radius: 8px; background: var(--color-paper); }
-.parade { position: fixed; left: 0; right: 0; bottom: 8px; height: 72px; pointer-events: none; z-index: var(--z-toast); }
-.parade-kin { position: absolute; left: 0; bottom: 0; width: 64px; transform: translateX(-120px); animation: march 4.6s linear forwards; animation-delay: calc(var(--i) * 0.16s); }
-.parade-kin .kin { width: 100%; height: auto; overflow: visible; display: block; animation: bob 0.32s var(--ease-in-out) infinite alternate; }
-@keyframes march { to { transform: translateX(calc(100vw + 120px)); } }
-@keyframes bob { to { transform: translateY(-8px) rotate(4deg); } }
 
 /* 11 riso selection */
 .demo-select { display: grid; align-items: center; padding: var(--space-xl); }
