@@ -3,7 +3,7 @@ export const site = {
   email: 'hello@oddkin.in',
   tagline: 'Odd people, building meaningful things.',
   description: 'oddkin is a small studio of kindred misfits making products, brands and websites.',
-  url: 'https://oddkin.in',
+  url: 'https://www.oddkin.in',
 };
 
 export const manifesto = [
@@ -16,8 +16,35 @@ export const manifesto = [
 ];
 
 export const disciplines = [
-  { name: 'Brand identity', line: 'Names, marks and systems with a pulse.', shape: 'circle' },
-  { name: 'Digital products', line: 'Apps and tools people come back to.', shape: 'pill' },
-  { name: 'Websites', line: 'Designed and built, fast and kind.', shape: 'arch' },
-  { name: 'Industrial design', line: 'Objects you can hold, use, drop and keep.', shape: 'odd' },
+  {
+    name: 'Brand identity', shape: 'circle',
+    line: 'A name, a face and a voice that hold together.',
+    body: 'Strategy, naming and visual identity for new companies and products, and for older ones that have outgrown themselves.',
+    deliverables: ['Positioning', 'Naming', 'Logo and marks', 'Type and colour', 'Brand guidelines', 'Launch assets'],
+  },
+  {
+    name: 'Digital products', shape: 'pill',
+    line: 'Apps and tools people come back to.',
+    body: 'Product design from the first sketch to the shipped interface.',
+    deliverables: ['Research', 'Flows', 'Prototypes', 'Interface design', 'Design systems', 'Build support'],
+  },
+  {
+    name: 'Websites', shape: 'arch',
+    line: 'Designed and built by the same people.',
+    body: 'Fast, accessible websites, designed and coded in-house.',
+    deliverables: ['Site strategy', 'Design', 'Front-end build', 'CMS setup', 'Launch'],
+  },
+  {
+    name: 'Industrial design', shape: 'odd',
+    line: 'Objects you can hold, use, drop and keep.',
+    body: 'Physical products from the first idea to designs ready for manufacturing.',
+    deliverables: ['Concept sketches', 'Form studies', '3D CAD', 'Prototypes', 'Colour, material and finish', 'Supplier files'],
+  },
 ] as const;
+
+// The people. Each one has a kin until their photo arrives: drop a file in public/team/ and set photo, e.g. '/team/athul.jpg'.
+export const team: { name: string; role: string; shape: 'circle' | 'tri' | 'pill' | 'arch' | 'odd'; photo?: string }[] = [
+  { name: 'Athul', role: 'Designer', shape: 'circle' },
+  { name: 'Ashfaque', role: 'Designer', shape: 'tri' },
+  { name: 'Annuai', role: 'Designer', shape: 'pill' },
+];

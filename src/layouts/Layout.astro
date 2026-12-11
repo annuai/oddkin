@@ -9,6 +9,7 @@ import { kinSvg, SHAPES, SHAPE_COLOR, cssColor } from '../scripts/kin';
 interface Props { title?: string; description?: string; noindex?: boolean }
 const { noindex = false, title = `oddkin, a studio of odd people building meaningful things`, description = site.description } = Astro.props;
 const path = Astro.url.pathname;
+const clean = path.length > 1 ? path.replace(/\/$/, '') : path;
 const home = path === '/' ? '' : '/';
 ---
 <!doctype html>
@@ -23,8 +24,24 @@ const home = path === '/' ? '' : '/';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(clean, site.url)} />
+    <meta property="og:image" content={new URL('/og.png', site.url)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The oddkin logo and the five kin on lemon yellow." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: site.name,
+      url: site.url,
+      email: site.email,
+      logo: new URL('/og.png', site.url).href,
+      description: site.description,
+    })} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={new URL(path, site.url)} />
+    <link rel="canonical" href={new URL(clean, site.url)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -38,8 +55,9 @@ const home = path === '/' ? '' : '/';
         <nav aria-label="Main" id="nav-menu" class="nav-menu">
           <ul class="nav-links">
             <li><a href={`${home}#make`}>Make</a></li>
+            <li><a href="/about" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a></li>
             <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
-            <li><a href={`${home}#play`}>Play</a></li>
+            <li><a href="/play" aria-current={path.startsWith('/play') ? 'page' : undefined}>Play</a></li>
             <li><a href={`mailto:${site.email}`} class="nav-hello">Say hello</a></li>
           </ul>
           <div class="nav-menu-kin" aria-hidden="true">
@@ -59,9 +77,9 @@ const home = path === '/' ? '' : '/';
         <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
         <ul class="foot-links">
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href="/about">About</a></li>
           <li><a href="/manifesto">Manifesto</a></li>
-          <li><a href={`${home}#play`}>Play</a></li>
-          <li><a href="/type">Type</a></li>
+          <li><a href="/play">Play</a></li>
         </ul>
         <p class="foot-small">© {new Date().getFullYear()} oddkin. Made by hand, by misfits.</p>
       </div>

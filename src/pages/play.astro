@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SpotTheOdd from '../components/SpotTheOdd.astro';
+import MakeKin from '../components/MakeKin.astro';
+import StampKin from '../components/StampKin.astro';
+---
+<Layout title="Play with the kin, oddkin" description="Three small games with the oddkin family: spot the odd one, make your own oddkin, and stamp the kin in riso ink.">
+  <section class="play play-page container" aria-labelledby="play-title">
+    <h1 id="play-title" class="section-title">Play with the&nbsp;kin.</h1>
+    <div class="play-grid">
+      <SpotTheOdd />
+      <MakeKin />
+      <StampKin />
+    </div>
+  </section>
+</Layout>

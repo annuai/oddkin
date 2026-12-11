@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SpotTheOdd from '../components/SpotTheOdd.astro';
-import MakeKin from '../components/MakeKin.astro';
+import Logo from '../components/Logo.astro';
 import CopyEmail from '../components/CopyEmail.astro';
 import StampKin from '../components/StampKin.astro';
 import { kinSvg, cssColor, SHAPES, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../scripts/kin';
@@ -19,8 +18,8 @@ const family: { shape: KinShape; size: number; rotate: number; lift: number }[] 
 // The hero sentence, set letter by letter so each letter can feel the pointer.
 const heroLine = 'Odd people, building meaningful things.';
 
-// The ticker under the 90s band: what we hold to, set loud.
-const tickerLines = ['Make it mean something', 'Make it feel something', 'Make it a little strange', 'Make it with your kin', 'Make it last'];
+// Three of the six beliefs: the ones a client can hold us to. The rest live on /manifesto.
+const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
 ---
 <Layout>
   <!-- Hero: one big sentence, then the family -->
@@ -55,99 +54,82 @@ const tickerLines = ['Make it mean something', 'Make it feel something', 'Make i
     </div>
   </section>
 
-  <!-- The statement -->
-  <section class="nineties" aria-labelledby="nineties-title">
-    <div class="container nineties-inner">
-      <h2 id="nineties-title" class="nineties-title">We are all 90s&nbsp;kids.</h2>
-      <div class="nineties-copy">
-        <p>Raised on dial-up tones, Saturday morning cartoons and cassettes rewound with a pencil.</p>
-        <p>We still make things the way the early internet felt: curious, handmade and a little&nbsp;strange.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- A ticker of what we hold to, with the kin as full stops -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      {[0, 1].map(() => (
-        <p class="ticker-run">
-          {tickerLines.map((line, i) => (
-            <>
-              <span>{line}</span>
-              <span class="ticker-kin" set:html={kinSvg({ shape: SHAPES[i % SHAPES.length], fill: 'var(--color-ink)', eyes: 2, eye: 'var(--color-pop)', pupil: 'var(--color-ink)', specs: false })} />
-            </>
-          ))}
-        </p>
-      ))}
-    </div>
-  </div>
-
-  <!-- The name -->
-  <section class="noun container" aria-labelledby="noun-title">
-    <div class="noun-head">
-      <h2 id="noun-title" class="noun-word">oddkin</h2>
-      <p class="noun-kind">noun, plural oddkin</p>
-    </div>
-    <ol class="noun-defs">
-      <li>A family of misfits. People who never quite fit the mould, and stopped trying.</li>
-      <li>Kindred spirits who would rather be different, together.</li>
-      <li>A small studio of the above, making things that matter.</li>
-    </ol>
-  </section>
-
   <!-- What we make -->
   <section class="make container" id="make" aria-labelledby="make-title">
-    <h2 id="make-title" class="section-title">Products, brands, screens and&nbsp;objects.</h2>
+    <h2 id="make-title" class="section-title">From a name to a thing in your&nbsp;hand.</h2>
     <ul class="make-list">
       {disciplines.map((d, i) => (
         <li class="make-row">
           <span class="make-num num">{String(i + 1).padStart(2, '0')}</span>
           <span class="make-kin" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [0.6, -0.2] })} />
           <h3 class="make-name">{d.name}</h3>
-          <p class="make-line">{d.line}</p>
+          <div class="make-detail">
+            <p class="make-line">{d.line}</p>
+            <p class="make-body">{d.body}</p>
+            <ul class="make-deliv" aria-label={`${d.name}: typical work`}>
+              {d.deliverables.map((x) => <li>{x}</li>)}
+            </ul>
+          </div>
         </li>
       ))}
     </ul>
+    <p class="make-note">Most projects need more than one of these. That’s why we’re one team.</p>
   </section>
 
-  <!-- Work, honestly: there is some, it's just not public yet -->
-  <section class="work container" aria-labelledby="work-title">
-    <div class="work-card">
-      <h2 id="work-title" class="section-title">Our work is under&nbsp;wraps.</h2>
-      <div class="work-body">
-      <p class="work-redacted">
-        Right now we are designing
-        <span class="redact" tabindex="0" aria-label="redacted">a nice try</span>
-        for a
-        <span class="redact" tabindex="0" aria-label="redacted">very curious</span>
-        team, building a
-        <span class="redact" tabindex="0" aria-label="redacted">secret, sorry</span>
-        and naming something you will
-        <span class="redact redact-end" tabindex="0" aria-label="redacted">see soon</span>.
-      </p>
-      <p class="work-note">Our first projects go public soon. Want an early look? We’ll show you over coffee.</p>
-      <a class="link-strong" href={`mailto:${site.email}?subject=A%20private%20look`}>Ask for a private look</a>
-      </div>
+  <!-- Selected work: one we can show, two we can't yet -->
+  <section class="work container" id="work" aria-labelledby="work-title">
+    <h2 id="work-title" class="section-title">Selected work</h2>
+    <ul class="work-grid">
+      <li class="work-item">
+        <div class="work-visual work-visual-own">
+          <span class="work-logo"><Logo /></span>
+          <span class="work-family" aria-hidden="true">
+            {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
+          </span>
+        </div>
+        <h3 class="work-title">Making oddkin</h3>
+        <p class="work-meta">Self-initiated, 2026. Brand identity, Websites.</p>
+        <p class="work-line">Our own name, logo, family of kin, type system and this website.</p>
+        <a class="link-strong" href="/type">See the type system</a>
+      </li>
+      {[
+        ['a nice try', 'for a very curious team'],
+        ['a secret, sorry', 'something you will see soon'],
+      ].map(([a, b]) => (
+        <li class="work-item">
+          <div class="work-visual work-visual-sealed">
+            <span class="redact" tabindex="0" aria-label="redacted">{a}</span>
+            <span class="redact" tabindex="0" aria-label="redacted">{b}</span>
+          </div>
+          <h3 class="work-title">Under wraps</h3>
+          <p class="work-meta">Goes public soon.</p>
+        </li>
+      ))}
+    </ul>
+    <div class="work-ask">
+      <p>Want an early look at the rest? We’ll show you over coffee.</p>
+      <a class="btn btn-quiet" href={`mailto:${site.email}?subject=A%20private%20look`}>Ask for a private look</a>
     </div>
   </section>
 
-  <!-- Manifesto teaser: the one dark field -->
+  <!-- Three beliefs: the one dark field -->
   <section class="field" aria-labelledby="believe-title">
     <div class="container field-inner">
-      <h2 id="believe-title" class="section-title">Six things we&nbsp;believe.</h2>
+      <h2 id="believe-title" class="section-title">Three things we&nbsp;believe.</h2>
       <ol class="believe">
-        {manifesto.map((m) => <li>{m.title}</li>)}
+        {beliefs.map((m) => <li><span class="believe-title">{m.title}</span><span class="believe-body">{m.body}</span></li>)}
       </ol>
       <a class="link-strong on-field" href="/manifesto">Read the whole manifesto</a>
     </div>
   </section>
 
-  <!-- Play -->
+  <!-- Play: one toy here, the rest on /play -->
   <section class="play container" id="play" aria-labelledby="play-title">
-    <h2 id="play-title" class="section-title">Take a break. Play with the&nbsp;kin.</h2>
+    <div class="play-head">
+      <h2 id="play-title" class="section-title">Take a break. Play with the&nbsp;kin.</h2>
+      <a class="link-strong" href="/play">More games</a>
+    </div>
     <div class="play-grid">
-      <SpotTheOdd />
-      <MakeKin />
       <StampKin />
     </div>
   </section>
@@ -157,7 +139,7 @@ const tickerLines = ['Make it mean something', 'Make it feel something', 'Make i
     <div class="container hello-inner">
       <div class="hello-text">
         <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
-        <p class="hello-sub">Big, small or plainly strange. Let’s make it oddly&nbsp;brilliant.</p>
+        <p class="hello-sub">Big, small or plainly strange. Tell us what you’re making and one of us will write&nbsp;back.</p>
         <div class="hello-mail">
           <a class="hello-link" href={`mailto:${site.email}`}>{site.email}</a>
           <CopyEmail email={site.email} />
