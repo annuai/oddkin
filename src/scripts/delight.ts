@@ -55,6 +55,31 @@ export function bottomPeek() {
   let stopTimer = 0;
   let hideTimer = 0;
   let el: HTMLElement | null = null;
+  // Like the hero kin, the one that peeks watches your pointer (when there is one).
+  let px = -1, py = -1, frame = 0;
+  const watch = () => {
+    frame = 0;
+    if (!el || px < 0) return;
+    for (const p of el.querySelectorAll<SVGGElement>('.kin-pupil')) {
+      const eye = p.previousElementSibling as SVGCircleElement | null;
+      if (!eye) continue;
+      const b = eye.getBoundingClientRect();
+      const dx = px - (b.left + b.width / 2), dy = py - (b.top + b.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / 220), reach = (b.width / 2) * 0.42;
+      p.style.transform = `translate(${((dx / d) * k * reach).toFixed(2)}px, ${((dy / d) * k * reach).toFixed(2)}px)`;
+    }
+  };
+  const aim = (x: number, y: number) => {
+    px = x; py = y;
+    if (el && !frame) frame = requestAnimationFrame(watch);
+  };
+  // a mouse or trackpad
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') aim(e.clientX, e.clientY); }, { passive: true });
+  // a finger: a tap or a swipe steers the eyes too
+  const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t) aim(t.clientX, t.clientY); };
+  addEventListener('touchstart', touch, { passive: true });
+  addEventListener('touchmove', touch, { passive: true });
   const duck = () => {
     if (!el) return;
     const gone = el;
@@ -69,9 +94,13 @@ export function bottomPeek() {
     el.className = 'peek';
     el.setAttribute('aria-hidden', 'true');
     el.style.left = `${rand(8, 86).toFixed(1)}%`;
-    el.innerHTML = kinSvg({ shape, fill: cssColor(SHAPE_COLOR[shape]), look: [rand(-0.6, 0.6), -0.9] });
+    el.innerHTML = kinSvg({ shape, fill: cssColor(SHAPE_COLOR[shape]), look: px < 0 ? [rand(-0.6, 0.6), -0.9] : [0, 0] });
     document.body.append(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el?.classList.add('is-up')));
+    // keep watching while it rises, so the eyes land on the pointer
+    const t0 = performance.now();
+    const follow = () => { watch(); if (el && performance.now() - t0 < 700) requestAnimationFrame(follow); };
+    if (px >= 0) requestAnimationFrame(follow);
     lastPeek = performance.now();
     if (!stay) hideTimer = window.setTimeout(duck, 2600);
   };
@@ -79,6 +108,8 @@ export function bottomPeek() {
     'scroll',
     () => {
       clearTimeout(stopTimer);
+      const atEndNow = innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+      if (el && atEndNow) return; // still at the bottom: stay up and keep watching
       clearTimeout(hideTimer);
       duck();
       stopTimer = window.setTimeout(() => {
