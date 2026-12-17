@@ -4,6 +4,9 @@ export const site = {
   tagline: 'Odd people, building meaningful things.',
   description: 'oddkin is a small studio of kindred misfits making products, brands and websites.',
   url: 'https://www.oddkin.in',
+  // Web3Forms access key for the Say hello form (free, from web3forms.com, sent to hello@oddkin.in).
+  // It is public by design. If it is ever emptied, the form opens the visitor's mail app with their answers filled in.
+  web3formsKey: '99e5a311-8a14-4e85-b06e-d2c463381a33',
 };
 
 export const manifesto = [
