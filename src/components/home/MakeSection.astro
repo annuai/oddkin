@@ -1,0 +1,27 @@
+---
+// What we make: frosted cards, a kin waiting behind each.
+import { kinSvg, cssColor, SHAPE_COLOR } from '../../scripts/kin';
+import { disciplines } from '../../site';
+---
+<!-- What we make: frosted cards, a kin waiting behind each -->
+<section class="make container" id="make" aria-labelledby="make-title">
+  <div class="section-head">
+    <h2 id="make-title" class="section-title">From a name to a thing in your&nbsp;hand.</h2>
+    <p class="section-aside">Most projects need more than one of these. That’s why we’re one team.</p>
+  </div>
+  <ul class="make-list">
+    {disciplines.map((d, i) => (
+      <li class="make-item" style={`--r:${[8, -10, 6, 14][i]}deg`}>
+        <span class="make-peek" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [-0.3, -0.9] })} />
+        <div class="make-card glass">
+          <h3 class="make-name">{d.name}</h3>
+          <p class="make-line">{d.line}</p>
+          <p class="make-body">{d.body}</p>
+          <ul class="make-deliv" aria-label={`${d.name}: typical work`}>
+            {d.deliverables.map((x) => <li>{x}</li>)}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

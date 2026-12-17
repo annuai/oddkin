@@ -1,0 +1,22 @@
+---
+// Contact: the ink band, with the address and a copy button.
+import HelloLink from '../HelloLink.astro';
+import CopyEmail from '../CopyEmail.astro';
+import { site } from '../../site';
+---
+<!-- Contact: the ink band -->
+<section class="hello" aria-labelledby="hello-title">
+  <span class="orb orb-pink" aria-hidden="true"></span>
+  <span class="orb orb-lilac" aria-hidden="true"></span>
+  <span class="orb orb-sky" aria-hidden="true"></span>
+  <div class="container hello-inner">
+    <div class="hello-text">
+      <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
+      <p class="hello-sub">Big, small or plainly strange. Tell us what you’re making and one of us will write&nbsp;back.</p>
+      <div class="hello-mail glass">
+        <HelloLink class="hello-link" />
+        <CopyEmail email={site.email} />
+      </div>
+    </div>
+  </div>
+</section>

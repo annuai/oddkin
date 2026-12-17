@@ -1,0 +1,11 @@
+---
+// Every email link on the site. It opens the Say hello form (HelloForm) and,
+// without JavaScript, falls back to a plain mailto link.
+// message: text to start the form's message with, e.g. for the private-look ask.
+import { site } from '../site';
+
+interface Props { class?: string; message?: string; subject?: string; [key: string]: unknown }
+const { class: cls, message, subject, ...rest } = Astro.props;
+const href = `mailto:${site.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
+---
+<a href={href} class={cls} data-hello data-hello-message={message} {...rest}><slot>{site.email}</slot></a>

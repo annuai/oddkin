@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HelloLink from '../components/HelloLink.astro';
 import { kinSvg, cssColor, SHAPE_COLOR } from '../scripts/kin';
-import { site, team } from '../site';
+import { team } from '../site';
 ---
 <Layout title="About oddkin" description="oddkin is a small design studio of three designers: Athul, Ashfaque and Annuai.">
   <article class="about container">
@@ -28,7 +29,7 @@ import { site, team } from '../site';
     <footer class="about-end glass">
       <p class="about-sign">Want to make something with us?</p>
       <div class="about-actions">
-        <a class="btn btn-primary" data-hello href={`mailto:${site.email}`}>Say hello</a>
+        <HelloLink class="btn btn-primary">Say hello</HelloLink>
         <a class="link-quiet" href="/manifesto">Read the manifesto</a>
       </div>
     </footer>

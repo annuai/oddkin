@@ -1,8 +1,8 @@
 ---
 // Hero options from the audit, side by side in the real type and colour. Not linked from the site.
 import Layout from '../layouts/Layout.astro';
+import HelloLink from '../components/HelloLink.astro';
 import { kinSvg, cssColor, SHAPE_COLOR, type KinShape } from '../scripts/kin';
-import { site } from '../site';
 
 const family: { shape: KinShape; label: string }[] = [
   { shape: 'circle', label: 'Brand identity' },
@@ -63,7 +63,7 @@ const options = [
           )}
           <div class="opt-copy">
             <p class="opt-sub">{o.sub}</p>
-            <a class="btn btn-primary" href={`mailto:${site.email}`}>Say hello</a>
+            <HelloLink class="btn btn-primary">Say hello</HelloLink>
           </div>
         </div>
       </div>

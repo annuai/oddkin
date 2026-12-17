@@ -1,0 +1,19 @@
+---
+// Three of the six beliefs: the ones a client can hold us to. The rest live on /manifesto.
+import { kinSvg, cssColor } from '../../scripts/kin';
+import { manifesto } from '../../site';
+
+const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
+---
+<!-- Three beliefs: the orange band -->
+<section class="field" aria-labelledby="believe-title">
+  <span class="field-kin field-kin-a" aria-hidden="true" set:html={kinSvg({ shape: 'circle', fill: cssColor('sky'), look: [-0.7, 0.5] })} />
+  <span class="field-kin field-kin-b" aria-hidden="true" set:html={kinSvg({ shape: 'pill', fill: cssColor('pink'), look: [0.4, -0.9] })} />
+  <div class="container field-inner">
+    <h2 id="believe-title" class="section-title">Three things we&nbsp;believe.</h2>
+    <ol class="believe">
+      {beliefs.map((m) => <li class="glass"><span class="believe-title">{m.title}</span><span class="believe-body">{m.body}</span></li>)}
+    </ol>
+    <a class="link-strong" href="/manifesto">Read the whole manifesto</a>
+  </div>
+</section>

@@ -1,0 +1,170 @@
+---
+// The first screen: one big sentence that feels the pointer, then the kin on a glass shelf.
+import HelloLink from '../HelloLink.astro';
+import { kinSvg, cssColor, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../../scripts/kin';
+import { site } from '../../site';
+
+// The family, lined up for a school photo. One of them didn't get the memo.
+const family: { shape: KinShape; size: number; rotate: number; lift: number }[] = [
+  { shape: 'circle', size: 1, rotate: 0, lift: 0 },
+  { shape: 'pill', size: 1.12, rotate: -4, lift: 0 },
+  { shape: 'arch', size: 0.96, rotate: 0, lift: 0 },
+  { shape: 'tri', size: 1, rotate: 0, lift: 0 },
+  { shape: 'odd', size: 0.9, rotate: 0, lift: 18 },
+];
+
+// The hero sentence, set letter by letter so each letter can feel the pointer.
+const heroLine = site.tagline;
+---
+<!-- Hero: one big sentence, then the family -->
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-orbs" aria-hidden="true"><span class="orb orb-odd"></span><span class="orb orb-pink"></span></div>
+  <h1 id="hero-title" class="hero-title" data-pressure-title>
+    <span class="visually-hidden">{heroLine}</span>
+    {heroLine.split(' ').map((word) => (
+      <><span class="hero-word" aria-hidden="true">{[...word].map((ch) => <span class="hero-ch">{ch}</span>)}</span>{' '}</>
+    ))}
+  </h1>
+  <div class="hero-shelf glass">
+    <div class="kin-row" data-kin-stage>
+      {family.map((k, i) => (
+        <button
+          type="button"
+          class={`kin-member kin-${k.shape}`}
+          style={`--s:${k.size};--r:${k.rotate}deg;--lift:${k.lift}px;--i:${i}`}
+          aria-label={`Say hi to ${SHAPE_NAME[k.shape]}`}
+          data-kin-member
+        >
+          <Fragment set:html={kinSvg({ shape: k.shape, fill: cssColor(SHAPE_COLOR[k.shape]) })} />
+        </button>
+      ))}
+      <p class="kin-caption" aria-live="polite" data-kin-caption>Meet the kin. Click one to say hi.</p>
+    </div>
+    <div class="hero-copy">
+      <p class="hero-sub">{site.description}</p>
+      <div class="hero-actions">
+        <HelloLink class="btn btn-primary">Say hello</HelloLink>
+        <a class="btn btn-quiet" href="#make">What we make</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The hero kin watch your pointer, and blink when you say hi.
+  const stage = document.querySelector<HTMLElement>('[data-kin-stage]');
+  const caption = document.querySelector<HTMLElement>('[data-kin-caption]');
+  const lines: Record<string, string> = {
+    'kin-circle': 'Bo says hi. Bo is round and proud of it.',
+    'kin-arch': 'Dot says hi. Dot is mostly a doorway.',
+    'kin-tri': 'Pip says hi. Pip has a point.',
+    'kin-pill': 'Lu says hi. Lu is tall for a pill.',
+    'kin-odd': 'Ziggy says hi. Ziggy is the odd one, and loves it.',
+  };
+  if (stage) {
+    const pupils = [...stage.querySelectorAll<SVGGElement>('.kin-pupil')];
+    let frame = 0;
+    let px = 0;
+    let py = 0;
+    const look = () => {
+      frame = 0;
+      for (const p of pupils) {
+        const eye = p.previousElementSibling as SVGCircleElement;
+        const b = eye.getBoundingClientRect();
+        const dx = px - (b.left + b.width / 2);
+        const dy = py - (b.top + b.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / 220);
+        const reach = (b.width / 2) * 0.42;
+        p.style.transform = `translate(${((dx / d) * k * reach).toFixed(2)}px, ${((dy / d) * k * reach).toFixed(2)}px)`;
+      }
+    };
+    if (!still) {
+      addEventListener('pointermove', (e) => {
+        px = e.clientX;
+        py = e.clientY;
+        if (!frame) frame = requestAnimationFrame(look);
+      }, { passive: true });
+    }
+    stage.querySelectorAll<HTMLButtonElement>('[data-kin-member]').forEach((b) => {
+      b.addEventListener('click', () => {
+        b.classList.remove('is-blinking');
+        void b.offsetWidth;
+        b.classList.add('is-blinking');
+        const key = [...b.classList].find((c) => c in lines);
+        if (caption && key) caption.textContent = lines[key];
+      });
+    });
+  }
+
+
+  // The hero headline feels the pointer: letters close by grow wider and heavier on Archivo's own axes, from wide to widest.
+  // Every letter eases toward its target each frame, so the swell keeps flowing after the pointer stops and never jumps.
+  const title = document.querySelector<HTMLElement>('[data-pressure-title]');
+  if (title && matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
+    const chars = [...title.querySelectorAll<HTMLElement>('.hero-ch')];
+    const words = [...title.querySelectorAll<HTMLElement>('.hero-word')];
+    const cur = new Float32Array(chars.length);
+    const shown = new Float32Array(chars.length);
+    // letter centres at rest, relative to the headline's top left, so the swell never measures itself
+    let centres: [number, number][] = [];
+    let px = -9999, py = -9999, raf = 0;
+
+    // The lines break where they break at rest and stay that way, so a swelling line never rewraps.
+    const lock = () => {
+      title.querySelectorAll('[data-line-break]').forEach((b) => b.remove());
+      title.style.whiteSpace = '';
+      chars.forEach((c) => (c.style.fontVariationSettings = ''));
+      cur.fill(0); shown.fill(0);
+      const tops = words.map((w) => w.offsetTop);
+      words.forEach((w, i) => {
+        if (i > 0 && tops[i] > tops[i - 1]) {
+          const br = document.createElement('br');
+          br.dataset.lineBreak = '';
+          w.before(br);
+        }
+      });
+      title.style.whiteSpace = 'nowrap';
+      const t0 = title.getBoundingClientRect();
+      centres = chars.map((c) => {
+        const b = c.getBoundingClientRect();
+        return [b.left - t0.left + b.width / 2, b.top - t0.top + b.height / 2];
+      });
+    };
+    document.fonts.ready.then(lock);
+    let resizeTimer = 0;
+    addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(lock, 120); });
+
+    const tick = () => {
+      raf = 0;
+      if (!centres.length) return;
+      const t0 = title.getBoundingClientRect();
+      const R = Math.max(160, innerWidth * 0.14);
+      let moving = false;
+      chars.forEach((c, i) => {
+        const [cx, cy] = centres[i];
+        const d = Math.hypot(px - (t0.left + cx), py - (t0.top + cy));
+        const target = Math.max(0, 1 - d / R) ** 2;
+        cur[i] += (target - cur[i]) * 0.16;
+        if (Math.abs(target - cur[i]) < 0.001) cur[i] = target;
+        else moving = true;
+        if (Math.abs(cur[i] - shown[i]) < 0.004 && cur[i] !== 0) return;
+        if (cur[i] === shown[i]) return;
+        shown[i] = cur[i];
+        const t = cur[i];
+        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(2)}, "wght" ${(760 + 140 * t).toFixed(1)}` : '';
+      });
+      if (moving) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    addEventListener('pointermove', (e) => {
+      const b = title.getBoundingClientRect();
+      const near = e.clientY > b.top - 200 && e.clientY < b.bottom + 200;
+      px = near ? e.clientX : -9999; py = near ? e.clientY : -9999;
+      wake();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { px = py = -9999; wake(); });
+  }
+</script>

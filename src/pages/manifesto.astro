@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HelloLink from '../components/HelloLink.astro';
 import { kinSvg } from '../scripts/kin';
-import { manifesto, site } from '../site';
+import { manifesto } from '../site';
 ---
 <Layout title="The oddkin manifesto" description="Six things a small studio of odd people believes about making meaningful things.">
   <article class="manifesto container">
@@ -20,7 +21,7 @@ import { manifesto, site } from '../site';
     <footer class="manifesto-end">
       <span class="manifesto-kin" set:html={kinSvg({ shape: 'odd', fill: 'var(--color-accent)', look: [-0.6, -0.4], mouth: 'smile' })} />
       <p class="manifesto-sign">We are oddkin.</p>
-      <a class="btn btn-primary" data-hello href={`mailto:${site.email}`}>Make something with us</a>
+      <HelloLink class="btn btn-primary">Make something with us</HelloLink>
     </footer>
   </article>
 </Layout>

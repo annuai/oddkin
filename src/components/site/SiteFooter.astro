@@ -1,0 +1,20 @@
+---
+// The sign-off, the links and the full-width wordmark.
+import Logo from '../Logo.astro';
+import HelloLink from '../HelloLink.astro';
+---
+<footer class="foot">
+  <div class="container">
+    <div class="foot-top">
+      <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
+      <ul class="foot-links glass">
+        <li><a href="/about">About</a></li>
+        <li><a href="/manifesto">Manifesto</a></li>
+        <li><a href="/play">Play</a></li>
+        <li><HelloLink /></li>
+      </ul>
+    </div>
+    <a class="foot-logo" href="/" aria-label="oddkin, home"><Logo /></a>
+    <p class="foot-small"><span>© {new Date().getFullYear()} Oddkin.</span><span>Made by hand, by misfits.</span></p>
+  </div>
+</footer>

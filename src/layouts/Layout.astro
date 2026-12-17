@@ -2,16 +2,15 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/archivo/wdth-italic.css';
 import '../styles/global.css';
-import Logo from '../components/Logo.astro';
+import SiteNav from '../components/site/SiteNav.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
 import HelloForm from '../components/HelloForm.astro';
 import { site } from '../site';
-import { kinSvg, SHAPES, SHAPE_COLOR, cssColor } from '../scripts/kin';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
 const { noindex = false, title = `oddkin, a studio of odd people building meaningful things`, description = site.description } = Astro.props;
 const path = Astro.url.pathname;
 const clean = path.length > 1 ? path.replace(/\/$/, '') : path;
-const home = path === '/' ? '' : '/';
 ---
 <!doctype html>
 <html lang="en">
@@ -46,89 +45,17 @@ const home = path === '/' ? '' : '/';
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="nav">
-      <div class="container">
-        <div class="nav-bar glass">
-          <a class="nav-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
-            <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
-            <span class="nav-toggle-text" data-nav-toggle-text>Menu</span>
-          </button>
-          <nav aria-label="Main" id="nav-menu" class="nav-menu glass">
-            <ul class="nav-links">
-              <li><a href={`${home}#make`}>Make</a></li>
-              <li><a href="/about" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a></li>
-              <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
-              <li><a href="/play" aria-current={path.startsWith('/play') ? 'page' : undefined}>Play</a></li>
-              <li><a href={`mailto:${site.email}`} class="nav-hello" data-hello>Say hello</a></li>
-            </ul>
-            <div class="nav-menu-kin" aria-hidden="true">
-              {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
-            </div>
-          </nav>
-        </div>
-      </div>
-      <div class="nav-scrim" data-nav-scrim aria-hidden="true"></div>
-    </header>
+    <SiteNav />
 
     <main id="main">
       <slot />
     </main>
 
-    <footer class="foot">
-      <div class="container">
-        <div class="foot-top">
-          <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
-          <ul class="foot-links glass">
-            <li><a href="/about">About</a></li>
-            <li><a href="/manifesto">Manifesto</a></li>
-            <li><a href="/play">Play</a></li>
-            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          </ul>
-        </div>
-        <a class="foot-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-        <p class="foot-small"><span>© {new Date().getFullYear()} Oddkin.</span><span>Made by hand, by misfits.</span></p>
-      </div>
-    </footer>
+    <SiteFooter />
     <HelloForm />
     <script>
       import { startDelight } from '../scripts/delight';
       startDelight();
-
-      // The phone menu: a frosted sheet under the bar, the page blurred behind it.
-      const header = document.querySelector<HTMLElement>('.nav');
-      const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-      const label = document.querySelector<HTMLElement>('[data-nav-toggle-text]');
-      const menu = document.getElementById('nav-menu');
-      const behind = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean) as HTMLElement[];
-      if (header && toggle && menu && label) {
-        const set = (open: boolean, focus = true) => {
-          header.toggleAttribute('data-open', open);
-          toggle.setAttribute('aria-expanded', String(open));
-          label.textContent = open ? 'Close' : 'Menu';
-          document.documentElement.classList.toggle('menu-open', open);
-          behind.forEach((el) => (el.inert = open));
-          if (open && focus) menu.querySelector<HTMLElement>('a')?.focus();
-          if (!open && focus) toggle.focus();
-        };
-        document.querySelector('[data-nav-scrim]')?.addEventListener('click', () => set(false));
-        toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
-        menu.addEventListener('click', (e) => {
-          const link = (e.target as Element).closest<HTMLAnchorElement>('a');
-          if (!link) return;
-          set(false, false);
-          // same-page links: close first, then glide to the section, even if it's the one already in the address bar
-          const url = new URL(link.href);
-          const target = url.pathname === location.pathname && url.hash ? document.querySelector<HTMLElement>(url.hash) : null;
-          if (target) {
-            e.preventDefault();
-            history.pushState(null, '', url.hash);
-            requestAnimationFrame(() => target.scrollIntoView());
-          }
-        });
-        addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.hasAttribute('data-open')) set(false); });
-        matchMedia('(min-width: 48.01rem)').addEventListener('change', (m) => { if (m.matches) set(false, false); });
-      }
     </script>
   </body>
 </html>

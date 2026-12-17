@@ -1,0 +1,50 @@
+---
+// Selected work: one we can show, two under frosted glass, and the ask for a private look.
+import Logo from '../Logo.astro';
+import HelloLink from '../HelloLink.astro';
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR } from '../../scripts/kin';
+---
+<!-- Selected work: one we can show, two we can't yet -->
+<section class="work container" id="work" aria-labelledby="work-title">
+  <h2 id="work-title" class="section-title">Selected work</h2>
+  <ul class="work-grid">
+    <li class="work-item">
+      <div class="work-visual work-visual-own glass">
+        <span class="work-logo"><Logo /></span>
+        <span class="work-family" aria-hidden="true">
+          {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
+        </span>
+      </div>
+      <h3 class="work-title">Making oddkin</h3>
+      <p class="work-meta">Self-initiated, 2026. Brand identity, Websites.</p>
+      <p class="work-line">Our own name, logo, family of kin, type system and this website.</p>
+      <a class="link-strong" href="/type">See the type system</a>
+    </li>
+    {[
+      ['a nice try', 'for a very curious team'],
+      ['a secret, sorry', 'something you will see soon'],
+    ].map(([a, b]) => (
+      <li class="work-item">
+        <div class="work-visual work-visual-sealed">
+          <span class="orb orb-pink" aria-hidden="true"></span>
+          <span class="orb orb-lilac" aria-hidden="true"></span>
+          <span class="redact" tabindex="0" aria-label="redacted">{a}</span>
+          <span class="redact" tabindex="0" aria-label="redacted">{b}</span>
+        </div>
+        <h3 class="work-title">Under wraps</h3>
+        <p class="work-meta">Goes public soon.</p>
+      </li>
+    ))}
+  </ul>
+  <div class="work-ask glass">
+    <p>Want an early look at the rest? We’ll show you over coffee.</p>
+    <HelloLink class="btn btn-quiet" subject="A private look" message="I’d like a private look at your projects.">Ask for a private look</HelloLink>
+  </div>
+</section>
+
+<script>
+  // Redacted words show a little joke, then hide again.
+  document.querySelectorAll<HTMLElement>('.redact').forEach((r) => {
+    r.addEventListener('click', () => r.classList.toggle('is-peeking'));
+  });
+</script>

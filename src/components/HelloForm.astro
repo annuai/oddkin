@@ -74,8 +74,13 @@ import { kinSvg, cssColor } from '../scripts/kin';
   const submit = document.querySelector<HTMLButtonElement>('[data-hello-submit]');
 
   if (dialog && form && done && status && submit && typeof dialog.showModal === 'function') {
-    const open = () => {
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    let prefilled = '';
+    // a link can start the message for them (data-hello-message); a later plain link clears it if it's untouched
+    const open = (start?: string) => {
       if (!done.hidden) reset();
+      if (start) { message.value = start; prefilled = start; }
+      else if (prefilled && message.value === prefilled) { message.value = ''; prefilled = ''; }
       dialog.showModal();
       // with a mouse, start typing straight away; on phones, let them see the form before the keyboard covers it
       if (matchMedia('(pointer: fine)').matches) form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
@@ -83,6 +88,7 @@ import { kinSvg, cssColor } from '../scripts/kin';
     const close = () => dialog.close();
     const reset = () => {
       form.reset();
+      prefilled = '';
       form.hidden = false;
       done.hidden = true;
       status.textContent = '';
@@ -91,10 +97,10 @@ import { kinSvg, cssColor } from '../scripts/kin';
 
     // any link marked data-hello opens the form instead of the mail app
     document.addEventListener('click', (e) => {
-      const link = (e.target as Element).closest('[data-hello]');
+      const link = (e.target as Element).closest<HTMLElement>('[data-hello]');
       if (!link || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
       e.preventDefault();
-      open();
+      open(link.dataset.helloMessage);
     });
     dialog.querySelectorAll('[data-hello-close]').forEach((b) => b.addEventListener('click', close));
     // a click on the blurred page around the sheet closes it
