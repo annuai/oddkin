@@ -213,16 +213,23 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
   });
 
   // The hero headline feels the pointer: letters close by grow wider and heavier on Archivo's own axes, from wide to widest.
+  // Every letter eases toward its target each frame, so the swell keeps flowing after the pointer stops and never jumps.
   const title = document.querySelector<HTMLElement>('[data-pressure-title]');
   if (title && matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
     const chars = [...title.querySelectorAll<HTMLElement>('.hero-ch')];
     const words = [...title.querySelectorAll<HTMLElement>('.hero-word')];
-    let px = -9999, py = -9999, raf = 0, rects: DOMRect[] = [];
-    // The lines break where they break at rest, and stay that way: a swelling line nudges right instead of rewrapping.
+    const cur = new Float32Array(chars.length);
+    const shown = new Float32Array(chars.length);
+    // letter centres at rest, relative to the headline's top left, so the swell never measures itself
+    let centres: [number, number][] = [];
+    let px = -9999, py = -9999, raf = 0;
+
+    // The lines break where they break at rest and stay that way, so a swelling line never rewraps.
     const lock = () => {
       title.querySelectorAll('[data-line-break]').forEach((b) => b.remove());
       title.style.whiteSpace = '';
-      chars.forEach((c) => { c.style.fontVariationSettings = ''; c.style.letterSpacing = ''; });
+      chars.forEach((c) => (c.style.fontVariationSettings = ''));
+      cur.fill(0); shown.fill(0);
       const tops = words.map((w) => w.offsetTop);
       words.forEach((w, i) => {
         if (i > 0 && tops[i] > tops[i - 1]) {
@@ -232,34 +239,44 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         }
       });
       title.style.whiteSpace = 'nowrap';
-      rects = [];
+      const t0 = title.getBoundingClientRect();
+      centres = chars.map((c) => {
+        const b = c.getBoundingClientRect();
+        return [b.left - t0.left + b.width / 2, b.top - t0.top + b.height / 2];
+      });
     };
     document.fonts.ready.then(lock);
     let resizeTimer = 0;
     addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(lock, 120); });
-    const measure = () => { rects = chars.map((c) => c.getBoundingClientRect()); };
-    const draw = () => {
+
+    const tick = () => {
       raf = 0;
+      if (!centres.length) return;
+      const t0 = title.getBoundingClientRect();
       const R = Math.max(160, innerWidth * 0.14);
+      let moving = false;
       chars.forEach((c, i) => {
-        const b = rects[i];
-        const d = Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2));
-        const t = Math.max(0, 1 - d / R) ** 2;
-        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(1)}, "wght" ${(760 + 130 * t).toFixed(0)}` : '';
-        // swelling letters draw a touch closer, so the line grows less than its letters do
-        c.style.letterSpacing = t ? `${(-0.015 * t).toFixed(3)}em` : '';
+        const [cx, cy] = centres[i];
+        const d = Math.hypot(px - (t0.left + cx), py - (t0.top + cy));
+        const target = Math.max(0, 1 - d / R) ** 2;
+        cur[i] += (target - cur[i]) * 0.16;
+        if (Math.abs(target - cur[i]) < 0.001) cur[i] = target;
+        else moving = true;
+        if (Math.abs(cur[i] - shown[i]) < 0.004 && cur[i] !== 0) return;
+        if (cur[i] === shown[i]) return;
+        shown[i] = cur[i];
+        const t = cur[i];
+        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(2)}, "wght" ${(760 + 140 * t).toFixed(1)}` : '';
       });
+      if (moving) raf = requestAnimationFrame(tick);
     };
-    const near = (e: PointerEvent) => {
-      const b = title.getBoundingClientRect();
-      return e.clientY > b.top - 200 && e.clientY < b.bottom + 200;
-    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
     addEventListener('pointermove', (e) => {
-      if (!near(e) && px === -9999) return;
-      if (!rects.length) measure();
-      px = near(e) ? e.clientX : -9999; py = near(e) ? e.clientY : -9999;
-      if (!raf) raf = requestAnimationFrame(draw);
+      const b = title.getBoundingClientRect();
+      const near = e.clientY > b.top - 200 && e.clientY < b.bottom + 200;
+      px = near ? e.clientX : -9999; py = near ? e.clientY : -9999;
+      wake();
     }, { passive: true });
-    addEventListener('scroll', () => { rects = []; }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { px = py = -9999; wake(); });
   }
 </script>
