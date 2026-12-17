@@ -60,7 +60,17 @@ const kin: { shape: KinShape; dx: number; dy: number; turn: number; look: [numbe
   :global(a:focus-visible) > .logo .logo-kin { display: flex; }
   :global(a:focus-visible) > .logo .logo-kin-member { transform: none; transition: none; }
 
+  /* the footer's wordmark is a button: tap or click swaps letters and kin, on every device */
+  :global([data-logo-toggle]) > .logo .logo-kin { display: flex; }
+  :global([data-logo-toggle]) > .logo .logo-kin-member { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(0); transition: transform var(--dur-short) var(--ease-in); }
+  :global([data-logo-toggle][aria-pressed='true']) > .logo .wordmark { opacity: 0; transform: scale(0.92); }
+  :global([data-logo-toggle][aria-pressed='true']) > .logo .logo-kin-member { transform: none; transition: transform var(--dur-long) var(--ease-out) calc(var(--i) * 45ms); }
+  @media (hover: hover) {
+    :global([data-logo-toggle]:not([data-hold]):hover) > .logo .wordmark { opacity: 0; transform: scale(0.92); }
+    :global([data-logo-toggle]:not([data-hold]):hover) > .logo .logo-kin-member { transform: none; transition: transform var(--dur-long) var(--ease-out) calc(var(--i) * 45ms); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :global(a:hover) > .logo .logo-kin-member { transition: none; }
+    :global(a:hover) > .logo .logo-kin-member, :global([data-logo-toggle]) > .logo .logo-kin-member, :global([data-logo-toggle]) > .logo .logo-kin-member { transition: none !important; }
   }
 </style>

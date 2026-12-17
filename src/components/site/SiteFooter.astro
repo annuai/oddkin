@@ -15,7 +15,30 @@ import HelloLink from '../HelloLink.astro';
         <li><HelloLink /></li>
       </ul>
     </div>
-    <a class="foot-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-    <p class="foot-small"><span>© {new Date().getFullYear()} Oddkin.</span><span>Made by hand, by misfits.</span></p>
+    <button type="button" class="foot-logo" aria-pressed="false" aria-label="oddkin: show the kin" data-logo-toggle><Logo label="oddkin" /></button>
+    <p class="foot-small"><span>© {new Date().getFullYear()} Oddkin.</span><span>Made by <span class="foot-claude"><button type="button" class="foot-claude-name" aria-expanded="false" aria-describedby="foot-claude-tip" data-claude-tip>Claude</button><span class="foot-claude-tip glass" id="foot-claude-tip" role="tooltip">We are AI-First</span></span> and Misfits.</span></p>
   </div>
 </footer>
+
+<script>
+  // The big wordmark is for play, not navigation: tap or click it and the kin run in to stand where the letters were;
+  // tap again and the letters come back. On a mouse, hovering previews it too.
+  document.querySelectorAll<HTMLButtonElement>('[data-logo-toggle]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      // turning it off while the pointer is still over it: show the letters now, not only once it leaves
+      b.toggleAttribute('data-hold', !on);
+    });
+    b.addEventListener('pointerleave', () => b.removeAttribute('data-hold'));
+  });
+
+  // "Claude" in the credit line: hover, focus or tap shows a small note. Tap again, tap elsewhere or press Escape to hide it.
+  const claude = document.querySelector<HTMLButtonElement>('[data-claude-tip]');
+  if (claude) {
+    const set = (open: boolean) => claude.setAttribute('aria-expanded', String(open));
+    claude.addEventListener('click', (e) => { e.stopPropagation(); set(claude.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('click', () => set(false));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+</script>

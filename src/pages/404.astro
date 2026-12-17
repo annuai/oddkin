@@ -1,10 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { kinSvg } from '../scripts/kin';
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR } from '../scripts/kin';
+
+// A different kin gets lost each time: all five are in the page, and the browser shows one at random.
+const lost = SHAPES.map((s) => kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]), look: [0.8, 0.6], mouth: 'o' }));
 ---
 <Layout title="Lost, oddly. oddkin">
   <section class="lost container">
-    <span class="lost-kin" set:html={kinSvg({ shape: 'tri', fill: 'var(--color-kin-mint)', look: [0.8, 0.6], mouth: 'o' })} />
+    <span class="lost-kin" aria-hidden="true" data-lost-kin>
+      {lost.map((svg, i) => <span class="lost-kin-one" hidden={i !== 2} set:html={svg} />)}
+    </span>
     <h1>This page wandered off.</h1>
     <p>Even misfits get lost. Let’s get you home.</p>
     <div class="lost-actions">
@@ -13,3 +18,16 @@ import { kinSvg } from '../scripts/kin';
     </div>
   </section>
 </Layout>
+
+<script>
+  // pick one at random, never the same one twice in a row
+  const all = [...document.querySelectorAll<HTMLElement>('[data-lost-kin] .lost-kin-one')];
+  if (all.length) {
+    const last = Number(sessionStorage.getItem('lost-kin') ?? -1);
+    let pick = Math.floor(Math.random() * (all.length - 1));
+    if (pick >= last && last >= 0) pick += 1;
+    if (last < 0) pick = Math.floor(Math.random() * all.length);
+    all.forEach((el, i) => (el.hidden = i !== pick));
+    sessionStorage.setItem('lost-kin', String(pick));
+  }
+</script>

@@ -52,7 +52,16 @@ small, .num { font-variant-numeric: tabular-nums; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; margin: 0; padding: 6px; border-radius: var(--radius-pill); font-size: var(--text-sm); }
 .foot-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-pill); text-decoration: none; font-weight: 500; transition: background-color var(--dur-micro) var(--ease-out); }
 .foot-links a:hover { background: oklch(100% 0 0 / 0.6); }
-.foot-logo { display: block; width: 100%; padding-block: var(--space-lg); }
+.foot-logo { display: block; width: 100%; padding: var(--space-lg) 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.foot-logo:focus-visible { outline-offset: 6px; border-radius: var(--radius-tile); }
+/* "Claude" in the credit line, with a small frosted note above it */
+.foot-claude { position: relative; display: inline-block; }
+.foot-claude-name { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.foot-claude-name:focus-visible { outline-offset: 3px; border-radius: 4px; }
+.foot-claude-tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; white-space: nowrap; padding: 7px 14px; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); pointer-events: none; visibility: hidden; scale: 0.92; transition: scale var(--dur-short) var(--ease-out), translate var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); z-index: 2; }
+.foot-claude-name:hover + .foot-claude-tip, .foot-claude-name:focus-visible + .foot-claude-tip, .foot-claude-name[aria-expanded='true'] + .foot-claude-tip { visibility: visible; scale: 1; translate: -50% 0; transition-delay: 0s; }
+@media (max-width: 40rem) { .foot-claude-tip { left: auto; right: -8px; translate: 0 4px; } .foot-claude-name:hover + .foot-claude-tip, .foot-claude-name:focus-visible + .foot-claude-tip, .foot-claude-name[aria-expanded='true'] + .foot-claude-tip { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .foot-claude-tip { transition: none; } }
 .foot-small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 
 /* ---------- controls ---------- */
