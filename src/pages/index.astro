@@ -216,7 +216,27 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
   const title = document.querySelector<HTMLElement>('[data-pressure-title]');
   if (title && matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
     const chars = [...title.querySelectorAll<HTMLElement>('.hero-ch')];
+    const words = [...title.querySelectorAll<HTMLElement>('.hero-word')];
     let px = -9999, py = -9999, raf = 0, rects: DOMRect[] = [];
+    // The lines break where they break at rest, and stay that way: a swelling line nudges right instead of rewrapping.
+    const lock = () => {
+      title.querySelectorAll('[data-line-break]').forEach((b) => b.remove());
+      title.style.whiteSpace = '';
+      chars.forEach((c) => { c.style.fontVariationSettings = ''; c.style.letterSpacing = ''; });
+      const tops = words.map((w) => w.offsetTop);
+      words.forEach((w, i) => {
+        if (i > 0 && tops[i] > tops[i - 1]) {
+          const br = document.createElement('br');
+          br.dataset.lineBreak = '';
+          w.before(br);
+        }
+      });
+      title.style.whiteSpace = 'nowrap';
+      rects = [];
+    };
+    document.fonts.ready.then(lock);
+    let resizeTimer = 0;
+    addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(lock, 120); });
     const measure = () => { rects = chars.map((c) => c.getBoundingClientRect()); };
     const draw = () => {
       raf = 0;
@@ -225,7 +245,9 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         const b = rects[i];
         const d = Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2));
         const t = Math.max(0, 1 - d / R) ** 2;
-        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(1)}, "wght" ${(760 + 140 * t).toFixed(0)}` : '';
+        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(1)}, "wght" ${(760 + 130 * t).toFixed(0)}` : '';
+        // swelling letters draw a touch closer, so the line grows less than its letters do
+        c.style.letterSpacing = t ? `${(-0.015 * t).toFixed(3)}em` : '';
       });
     };
     const near = (e: PointerEvent) => {
@@ -239,6 +261,5 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
       if (!raf) raf = requestAnimationFrame(draw);
     }, { passive: true });
     addEventListener('scroll', () => { rects = []; }, { passive: true });
-    addEventListener('resize', () => { rects = []; });
   }
 </script>
