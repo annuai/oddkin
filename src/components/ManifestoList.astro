@@ -1,15 +1,12 @@
 ---
-// The six beliefs, each with what it means in practice.
+// The six beliefs.
 import { manifesto } from '../site';
 ---
 <ol class="manifesto-list glass">
   {manifesto.map((m) => (
     <li>
       <h2>{m.title}</h2>
-      <div class="manifesto-copy">
-        <p>{m.body}</p>
-        <p class="manifesto-practice"><span>In practice</span>{m.practice}</p>
-      </div>
+      <p>{m.body}</p>
     </li>
   ))}
 </ol>

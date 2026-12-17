@@ -78,3 +78,10 @@ Ten small odd elements were proposed. All ten are shown where they would live on
 - **Kept for later, on /odd only:** the crooked Industrial design card, Pip on the band's edge, "Small by design." set small, kin watching the email address, the family thank-you, an alternative 404, and a shorter tab title. Their code lives in `src/components/odd/reference/` and the page's own styles, and none of it loads on the site's pages.
 
 The homepage hero now fills the first screen on every size: the headline at the top, the kin shelf on the bottom edge, and nothing below it showing.
+
+## Text trimmed back (December 2026)
+After the refinement the site carried noticeably more text than before, so it was cut back to roughly the earlier length, keeping the meaning:
+- Service descriptions are one sentence each again, and their deliverable lists are shorter. Digital products are still "Tools that solve one problem well." and websites "Where people meet you first."
+- The manifesto's "In practice" lines are gone. "Small by design." already says that you work directly with the people doing the work.
+- The form's wording is back to the original; the extra option is now just "Not sure yet".
+- Hero description: "A small studio of kindred misfits making brands, digital products, websites and objects."
