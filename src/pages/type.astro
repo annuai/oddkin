@@ -9,11 +9,11 @@ import '@fontsource-variable/host-grotesk';
 import Layout from '../layouts/Layout.astro';
 
 const roles = [
-  { name: 'Poster', spec: '500, 9.25rem, -0.035em, line 0.92', cls: 't-poster', text: 'Odd people.' },
-  { name: 'Statement', spec: '800 italic, expanded 125, -0.04em', cls: 't-statement', text: 'We are all 90s kids.' },
-  { name: 'Section', spec: '500, 4.25rem, -0.035em', cls: 't-section', text: 'Products, brands, screens and objects.' },
-  { name: 'Title', spec: '500, 2rem, -0.025em', cls: 't-title', text: 'Spot the odd one' },
-  { name: 'Lead', spec: '400, 1.375rem, line 1.45', cls: 't-lead', text: 'oddkin is a small studio of kindred misfits making products, brands and websites.' },
+  { name: 'Poster', spec: '760, width 118, up to 6rem, -0.04em, line 0.94', cls: 't-poster', text: 'Odd people.' },
+  { name: 'Statement', spec: '820 italic, width 125, -0.04em', cls: 't-statement', text: 'We are all 90s kids.' },
+  { name: 'Section', spec: '760, width 118, up to 4.25rem, -0.035em', cls: 't-section', text: 'Products, brands, screens and objects.' },
+  { name: 'Title', spec: '700, width 112, 2rem, -0.025em', cls: 't-title', text: 'Spot the odd one' },
+  { name: 'Lead', spec: '400, 1.375rem, line 1.45', cls: 't-lead', text: 'An independent studio of kindred misfits, making brands, digital products, websites and physical things.' },
   { name: 'Body', spec: '400, 1.0625rem, line 1.55', cls: 't-body', text: 'Each of us was the one who didn’t quite fit. We stopped trying to. Different is where the good ideas live.' },
   { name: 'Small', spec: '400, 0.875rem, +0.005em, tabular figures', cls: 't-small', text: 'hello@oddkin.in   01 02 03 04 05   30.0 s left' },
 ];
@@ -58,8 +58,9 @@ const rivals = [
     <section class="type-block" aria-labelledby="rules-title">
       <h2 id="rules-title" class="type-h2">Rules</h2>
       <ol class="type-rules">
-        <li>Three weights: 400 for reading, 500 for headings, 800 only for the statement.</li>
-        <li>Big type gets tighter: -0.035em at poster size, -0.025em for titles, a hair open for small text.</li>
+        <li>Headings are set wide and heavy, like the letters in the logo: width 118 at weight 760, titles at 112 and 700. Reading text stays at width 100, weight 400.</li>
+        <li>Big type gets tighter: -0.04em at poster size, -0.025em for titles, a hair open for small text.</li>
+        <li>The homepage headline swells toward your pointer, from width 118 to 125 and weight 760 to 900.</li>
         <li>Expanded italic is for one line per page, the loud one.</li>
         <li>Sentence case everywhere. No tracked capitals, no small caps.</li>
         <li>Figures that line up are tabular.</li>

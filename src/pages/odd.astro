@@ -1,0 +1,248 @@
+---
+// Reference: the ten odd elements proposed in December 2026, each shown where it would live.
+// Four are live (04, 09, 10, and the 404's play button); the rest are kept here for later. Not linked, not indexed.
+// Everything not live is self-contained: page styles below and components in components/odd/reference, so none of it touches the site.
+import Layout from '../layouts/Layout.astro';
+import MakeSection from '../components/home/MakeSection.astro';
+import BeliefsSection from '../components/home/BeliefsSection.astro';
+import HelloBand from '../components/home/HelloBand.astro';
+import ManifestoList from '../components/ManifestoList.astro';
+import EdgeKin from '../components/odd/reference/EdgeKin.astro';
+import WatchingKin from '../components/odd/reference/WatchingKin.astro';
+import KinFamily from '../components/odd/reference/KinFamily.astro';
+import NotFound from '../components/odd/reference/NotFound.astro';
+import TabMissYou from '../components/odd/reference/TabMissYou.astro';
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR } from '../scripts/kin';
+---
+<Layout title="Odd elements, oddkin" description="Ten small odd things for the oddkin site, shown where they would live." noindex>
+  <div class="odd-doc">
+    <header class="odd-head container">
+      <h1>Ten odd things.</h1>
+      <p>Proposed in December 2026. Each one lives in a single place and has a reason to be there. Three are live; the rest are kept here for later.</p>
+    </header>
+
+    <!-- 1 -->
+    <div class="odd-meta container">
+      <span class="odd-num">01</span>
+      <div>
+        <h2>The card that’s slightly off</h2>
+        <p>Industrial design sits about 1.5° crooked, as if someone put a real object down by hand. It’s the one physical discipline, with the odd kin behind it. Hover or tab to it and it straightens.</p>
+        <p class="odd-where">Homepage, What we do · Not used</p>
+      </div>
+    </div>
+    <div class="odd-askew"><MakeSection /></div>
+
+    <!-- 2 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">02</span>
+      <div>
+        <h2>Pip on the edge</h2>
+        <p>Pip sits on the top edge of the orange band, half in each section. When the band arrives, Pip hops once and settles, looking down at the beliefs.</p>
+        <p class="odd-where">Homepage, between What we do and the beliefs · Not used</p>
+        <button type="button" class="btn btn-quiet odd-btn" data-replay-edge>Replay the hop</button>
+      </div>
+    </div>
+    <EdgeKin />
+    <BeliefsSection />
+
+    <!-- 3 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">03</span>
+      <div>
+        <h2>“Small by design.” set small</h2>
+        <p>The one heading that does what it says. The other five stay the same size, which is what makes it read as a choice.</p>
+        <p class="odd-where">Manifesto · Not used</p>
+      </div>
+    </div>
+    <div class="container odd-small"><ManifestoList /></div>
+
+    <!-- 4 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">04</span>
+      <div>
+        <h2>The kin keep studio hours</h2>
+        <p>Between midnight and six, in the visitor’s own time, the hero kin are half asleep: lids down, a slow doze. Point at one, or tab to it, and it wakes up.</p>
+        <p class="odd-where odd-live">Homepage hero · Live</p>
+        <button type="button" class="btn btn-quiet odd-btn" aria-pressed="false" data-night>Pretend it’s 2am</button>
+      </div>
+    </div>
+    <div class="container">
+      <div class="odd-shelf glass" data-night-stage>
+        {SHAPES.map((s) => (
+          <button type="button" class="odd-shelf-kin" data-kin-member aria-label="A kin" set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]), lids: true })} />
+        ))}
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">05</span>
+      <div>
+        <h2>The family watches the address</h2>
+        <p>Five kin sit on the email pill, each looking somewhere else. Point at the address, or tab to it, and they all turn to look at it. On phones they glance at it once as the band arrives.</p>
+        <p class="odd-where">Homepage, the dark contact band · Not used</p>
+      </div>
+    </div>
+    <HelloBand />
+    <WatchingKin />
+
+    <!-- 6 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">06</span>
+      <div>
+        <h2>The whole family says thanks</h2>
+        <p>After someone sends the form, all five kin hop in one after another, instead of one.</p>
+        <p class="odd-where">The enquiry form, after sending · Not used</p>
+        <button type="button" class="btn btn-quiet odd-btn" data-replay-family>Replay</button>
+      </div>
+    </div>
+    <div class="container">
+      <div class="odd-thanks glass" data-family-demo>
+        <KinFamily />
+        <p class="odd-thanks-title">Thanks, Sam!</p>
+        <p>We’ve got your note. One of us will write back soon.</p>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">07</span>
+      <div>
+        <h2>A different 404</h2>
+        <p>An alternative to “This page wandered off.” The live 404 stayed as it was, and gained a button to the games instead.</p>
+        <p class="odd-where">Any address that doesn’t exist · Not used (the play button is live)</p>
+      </div>
+    </div>
+    <div class="container"><div class="odd-frame glass"><NotFound /></div></div>
+
+    <!-- 8 -->
+    <div class="odd-meta container odd-gap">
+      <span class="odd-num">08</span>
+      <div>
+        <h2>The tab misses you, shorter</h2>
+        <p>The live site already says “Come back, the kin miss you” when you switch tabs. This was a shorter line, “Come back, odd one.” Switch away from this page to see it.</p>
+        <p class="odd-where">Every page · Not used</p>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="odd-meta container odd-gap-s">
+      <span class="odd-num">09</span>
+      <div>
+        <h2>A note in the console</h2>
+        <p>Open your browser’s developer console. A small kin and a hello for people who look under the hood.</p>
+        <p class="odd-where odd-live">Every page · Live</p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="odd-meta container odd-gap-s odd-last">
+      <span class="odd-num">10</span>
+      <div>
+        <h2>Selection that knows where it is</h2>
+        <p>Selected text is orange with ink letters on the yellow pages, and yellow inside the orange and dark bands, where orange or pink would get lost.</p>
+        <p class="odd-where odd-live">Every page · Live</p>
+      </div>
+    </div>
+  </div>
+  <TabMissYou />
+</Layout>
+
+<script>
+  document.querySelector('[data-replay-edge]')?.addEventListener('click', () => {
+    document.querySelector('[data-edge-kin]')?.dispatchEvent(new Event('odd:replay'));
+  });
+
+  const stage = document.querySelector<HTMLElement>('[data-night-stage]');
+  const night = document.querySelector<HTMLButtonElement>('[data-night]');
+  night?.addEventListener('click', () => {
+    const on = night.getAttribute('aria-pressed') !== 'true';
+    night.setAttribute('aria-pressed', String(on));
+    night.textContent = on ? 'Back to daytime' : 'Pretend it’s 2am';
+    stage?.classList.toggle('is-sleepy', on);
+  });
+  stage?.querySelectorAll<HTMLElement>('[data-kin-member]').forEach((kin) => {
+    let t = 0;
+    kin.addEventListener('pointerenter', () => { clearTimeout(t); kin.classList.add('is-awake'); });
+    kin.addEventListener('pointerleave', () => { t = window.setTimeout(() => kin.classList.remove('is-awake'), 2500); });
+  });
+
+  document.querySelector('[data-replay-family]')?.addEventListener('click', () => {
+    document.querySelectorAll<HTMLElement>('[data-family-demo] .kin-family-one').forEach((k) => { k.style.animation = 'none'; void k.offsetWidth; k.style.animation = ''; });
+  });
+</script>
+
+<style>
+  .odd-head { display: grid; gap: var(--space-lg); padding-block: var(--space-2xl) var(--space-xl); }
+  .odd-head h1 { font-size: clamp(3rem, 7.4vw, 6rem); line-height: 0.94; letter-spacing: -0.04em; }
+  .odd-head p { font-size: var(--text-lead); max-width: 46ch; color: var(--color-ink-2); }
+
+  .odd-meta { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-md); align-items: baseline; padding-top: var(--space-xl); border-top: var(--rule-hair) solid oklch(20% 0.045 285 / 0.14); }
+  .odd-meta > div { display: grid; gap: var(--space-xs); justify-items: start; max-width: 60ch; }
+  .odd-meta h2 { font-size: var(--text-2xl); font-weight: 700; font-stretch: 112%; letter-spacing: var(--tracking-title); line-height: 1.1; }
+  .odd-meta p { color: var(--color-ink-2); }
+  .odd-num { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .odd-meta .odd-where { font-size: var(--text-sm); color: var(--color-muted); }
+  .odd-meta .odd-live { color: var(--color-ink); font-weight: 600; }
+  .odd-btn { margin-top: var(--space-xs); }
+  .odd-gap { margin-top: var(--section-gap); }
+  .odd-gap-s { margin-top: var(--space-2xl); }
+  .odd-last { padding-bottom: var(--section-gap); }
+
+  /* 01: the physical one, put down by hand */
+  .odd-askew :global(.make-item:nth-child(4) .make-card) { transform: rotate(-1.6deg); transform-origin: 30% 80%; transition: transform 600ms var(--ease-out); }
+  .odd-askew :global(.make-item:nth-child(4):hover .make-card), .odd-askew :global(.make-item:nth-child(4):focus-within .make-card) { transform: none; }
+
+  /* 02: Pip on the edge */
+  :global(.edge-kin-rail) { position: relative; height: 0; z-index: 2; pointer-events: none; --edge: clamp(76px, 8vw, 124px); }
+  :global(.edge-kin) { position: absolute; left: calc(var(--band-inset) + clamp(24px, 5vw, 72px)); top: calc(var(--section-gap) - var(--edge) * 0.62); width: var(--edge); transform: rotate(-6deg); }
+  :global(.edge-kin .kin) { width: 100%; height: auto; overflow: visible; display: block; }
+  :global(.edge-kin.has-landed) { animation: edge-hop 900ms var(--ease-out) both; }
+  :global(.edge-kin.has-landed .kin-pupil) { transform: translate(1px, 2.4px); transition-delay: 500ms; }
+  @keyframes edge-hop {
+    0% { transform: rotate(-6deg); }
+    30% { transform: translateY(-34px) rotate(4deg) scale(0.96, 1.04); }
+    62% { transform: translateY(4px) rotate(-2deg) scale(1.05, 0.95); }
+    100% { transform: rotate(-2deg); }
+  }
+
+  /* 03: the one heading that does what it says */
+  .odd-small :global(.manifesto-list li:nth-child(4) h2) { font-size: clamp(1.0625rem, 0.5vw + 0.9rem, 1.375rem); letter-spacing: -0.01em; }
+
+  /* 04: a shelf like the hero's */
+  .odd-shelf { margin-top: var(--space-xl); display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vw, 40px); padding: var(--space-xl); border-radius: var(--radius-panel); }
+  .odd-shelf-kin { width: clamp(64px, 9vw, 110px); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .odd-shelf-kin :global(.kin) { width: 100%; height: auto; overflow: visible; display: block; }
+
+  /* 05: the family on the email pill */
+  :global(.watch-kin) { position: absolute; right: clamp(16px, 3vw, 40px); bottom: calc(100% - 12px); display: flex; gap: 4px; pointer-events: none; z-index: 1; }
+  :global(.watch-kin-one) { width: clamp(36px, 3.4vw, 50px); display: block; }
+  :global(.watch-kin-one:nth-child(odd)) { margin-bottom: 2px; }
+  :global(.watch-kin-one .kin) { width: 100%; height: auto; overflow: visible; display: block; }
+  :global(.watch-kin .kin-pupil) { transform: var(--idle); transition: transform 380ms var(--ease-out); }
+
+  /* 06: the whole family says thanks */
+  .odd-thanks { margin-top: var(--space-xl); max-width: 34rem; display: grid; gap: var(--space-md); justify-items: start; padding: var(--space-xl); border-radius: var(--radius-panel); }
+  .odd-thanks-title { font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 760; font-stretch: 118%; letter-spacing: -0.03em; line-height: 1; }
+  :global(.kin-family) { display: flex; align-items: flex-end; gap: 6px; }
+  :global(.kin-family-one) { width: 52px; display: block; animation: family-hop 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  :global(.kin-family-one .kin) { width: 100%; height: auto; overflow: visible; display: block; }
+  @keyframes family-hop { from { transform: translateY(24px) scale(0.8); } 50% { transform: translateY(-10px); } }
+
+  /* 07: the alternative 404 */
+  .odd-frame { margin-top: var(--space-xl); border-radius: var(--radius-panel); overflow: hidden; }
+  .odd-frame :global(.lost) { min-height: 0; padding-block: var(--space-2xl); }
+  .odd-frame :global(.lost-odd .lost-kin) { transform: rotate(14deg); }
+  .odd-frame :global(.lost-title) { font-size: clamp(2.75rem, 6.6vw, 6rem); line-height: 0.94; letter-spacing: -0.04em; max-width: 13ch; text-wrap: balance; }
+  .odd-frame :global(.lost-sub) { max-width: 36ch; }
+
+  @media (max-width: 40rem) {
+    .odd-meta { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+    .odd-shelf, .odd-thanks { padding: var(--space-lg); border-radius: var(--radius-tile); }
+    :global(.kin-family-one) { width: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.edge-kin.has-landed), :global(.kin-family-one) { animation: none; }
+    :global(.watch-kin .kin-pupil) { transition: none; }
+  }
+</style>

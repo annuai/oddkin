@@ -1,0 +1,19 @@
+---
+// A hello for whoever opens the browser console.
+---
+<script>
+  import { site } from '../../site';
+  const kin = [
+    '   ________',
+    '  /        \\',
+    ' |  ◉    ◉  |',
+    ' |    ‿     |',
+    '  \\________/',
+  ].join('\n');
+  console.log(
+    `%c${kin}\n\n%cOdd that you’re in here.%c\nWe like people who look under the hood. ${site.email}`,
+    'color:#e8642c;font:600 12px/1.15 ui-monospace,monospace',
+    'font:700 14px/1.6 system-ui,sans-serif',
+    'font:400 12px/1.6 system-ui,sans-serif',
+  );
+</script>

@@ -1,17 +1,18 @@
 ---
-// What we make: frosted cards, a kin waiting behind each.
+// What we do: frosted cards, a kin waiting behind each. (Once called "Make": #make still lands here.)
 import { kinSvg, cssColor, SHAPE_COLOR } from '../../scripts/kin';
 import { disciplines } from '../../site';
 ---
-<!-- What we make: frosted cards, a kin waiting behind each -->
-<section class="make container" id="make" aria-labelledby="make-title">
+<!-- What we do: frosted cards, a kin waiting behind each -->
+<section class="make container" id="what-we-do" aria-labelledby="make-title" data-make-section>
+  <span id="make" aria-hidden="true"></span>
   <div class="section-head">
     <h2 id="make-title" class="section-title">From a name to a thing in your&nbsp;hand.</h2>
-    <p class="section-aside">Most projects need more than one of these. That’s why we’re one team.</p>
+    <p class="section-aside" data-one-team>Most projects need more than one of these. That’s why we’re one&nbsp;team.</p>
   </div>
   <ul class="make-list">
     {disciplines.map((d, i) => (
-      <li class="make-item" style={`--r:${[8, -10, 6, 14][i]}deg`}>
+      <li class="make-item" style={`--r:${[8, -10, 6, 14][i]}deg;--i:${i}`}>
         <span class="make-peek" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [-0.3, -0.9] })} />
         <div class="make-card glass">
           <h3 class="make-name">{d.name}</h3>
@@ -25,3 +26,22 @@ import { disciplines } from '../../site';
     ))}
   </ul>
 </section>
+
+<script>
+  // One team: the four kin behind the cards pop up together, once as the section arrives,
+  // and again whenever you point at the line that says so.
+  const section = document.querySelector<HTMLElement>('[data-make-section]');
+  const line = document.querySelector<HTMLElement>('[data-one-team]');
+  if (section && line && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let timer = 0;
+    const together = (ms = 1400) => {
+      section.classList.add('is-together');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => section.classList.remove('is-together'), ms);
+    };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { together(); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(section.querySelector('.make-list')!);
+    line.addEventListener('pointerenter', () => { clearTimeout(timer); section.classList.add('is-together'); });
+    line.addEventListener('pointerleave', () => together(250));
+  }
+</script>

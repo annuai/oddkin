@@ -1,0 +1,21 @@
+---
+// Not in use (kept for reference on /odd). Pip, perched on the top edge of the orange band: half in the section above,
+// half in the band. When the band arrives, Pip hops once and settles, looking down at the beliefs.
+import { kinSvg, cssColor } from '../../../scripts/kin';
+---
+<div class="edge-kin-rail container" aria-hidden="true">
+  <span class="edge-kin" data-edge-kin set:html={kinSvg({ shape: 'tri', fill: cssColor('mint'), look: [0.2, 0.2] })} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-edge-kin]').forEach((kin) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { kin.classList.add('has-landed'); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      kin.classList.add('has-landed');
+      io.disconnect();
+    }, { rootMargin: '0px 0px -35% 0px' });
+    io.observe(kin);
+    kin.addEventListener('odd:replay', () => { kin.classList.remove('has-landed'); void kin.offsetWidth; kin.classList.add('has-landed'); });
+  });
+</script>

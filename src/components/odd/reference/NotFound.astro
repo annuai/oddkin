@@ -1,0 +1,13 @@
+---
+// Not in use (kept for reference on /odd). An alternative 404: the odd one, a little lost, and two ways back.
+import { kinSvg } from '../../../scripts/kin';
+---
+<section class="lost lost-odd container">
+  <span class="lost-kin" aria-hidden="true" set:html={kinSvg({ shape: 'odd', fill: 'var(--color-accent)', look: [-0.7, 0.4], mouth: 'o' })} />
+  <h2 class="lost-title">This page didn’t fit in&nbsp;either.</h2>
+  <p class="lost-sub">It wandered off to be odd somewhere else. Let’s get you back to the family.</p>
+  <div class="lost-actions">
+    <a class="btn btn-primary" href="/">Back to oddkin</a>
+    <a class="btn btn-quiet" href="/play">Spot the odd one instead</a>
+  </div>
+</section>

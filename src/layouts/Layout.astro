@@ -5,6 +5,7 @@ import '../styles/global.css';
 import SiteNav from '../components/site/SiteNav.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import HelloForm from '../components/HelloForm.astro';
+import ConsoleHello from '../components/odd/ConsoleHello.astro';
 import { site } from '../site';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
@@ -53,6 +54,7 @@ const clean = path.length > 1 ? path.replace(/\/$/, '') : path;
 
     <SiteFooter />
     <HelloForm />
+    <ConsoleHello />
     <script>
       import { startDelight } from '../scripts/delight';
       startDelight();

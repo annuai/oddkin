@@ -13,8 +13,8 @@ import { kinSvg, cssColor } from '../scripts/kin';
     <form class="hello-form" data-hello-form novalidate>
       <header class="hello-form-head">
         <span class="hello-form-kin" aria-hidden="true" set:html={kinSvg({ shape: 'odd', fill: cssColor('odd'), look: [-0.5, 0.4], mouth: 'smile' })} />
-        <h2 id="hello-form-title" class="hello-form-title">Say hello</h2>
-        <p class="hello-form-sub">A few lines is all we need. One of us will write back.</p>
+        <h2 id="hello-form-title" class="hello-form-title">Tell us what you’re making</h2>
+        <p class="hello-form-sub">A few lines is plenty. One of us will write back.</p>
       </header>
 
       <div class="hf-row">
@@ -36,12 +36,13 @@ import { kinSvg, cssColor } from '../scripts/kin';
           {disciplines.map((d) => (
             <label class="hf-chip"><input type="checkbox" name="needs" value={d.name} /><span>{d.name}</span></label>
           ))}
+          <label class="hf-chip"><input type="checkbox" name="needs" value="Other or not sure yet" /><span>Other or not sure yet</span></label>
         </div>
       </fieldset>
 
       <label class="hf-field">
-        <span class="hf-label">Tell us about it</span>
-        <textarea name="message" rows="3" required maxlength="4000" placeholder="What are you making?"></textarea>
+        <span class="hf-label">About the project</span>
+        <textarea name="message" rows="3" required maxlength="4000" placeholder="What is it, who is it for, where are you up to?"></textarea>
         <span class="hf-error" data-error-for="message">A line or two about the project helps us reply properly.</span>
       </label>
 

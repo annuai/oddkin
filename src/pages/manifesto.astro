@@ -2,26 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import HelloLink from '../components/HelloLink.astro';
 import { kinSvg } from '../scripts/kin';
-import { manifesto } from '../site';
+import ManifestoList from '../components/ManifestoList.astro';
 ---
 <Layout title="The oddkin manifesto" description="Six things a small studio of odd people believes about making meaningful things.">
   <article class="manifesto container">
     <header class="manifesto-head">
       <h1>The oddkin manifesto</h1>
-      <p class="manifesto-lead">What a family of odd people holds each other to.</p>
+      <p class="manifesto-lead">What a family of odd people holds each other to, and what that means when you work with&nbsp;us.</p>
     </header>
-    <ol class="manifesto-list glass">
-      {manifesto.map((m) => (
-        <li>
-          <h2>{m.title}</h2>
-          <p>{m.body}</p>
-        </li>
-      ))}
-    </ol>
+    <ManifestoList />
     <footer class="manifesto-end">
       <span class="manifesto-kin" set:html={kinSvg({ shape: 'odd', fill: 'var(--color-accent)', look: [-0.6, -0.4], mouth: 'smile' })} />
       <p class="manifesto-sign">We are oddkin.</p>
-      <HelloLink class="btn btn-primary">Make something with us</HelloLink>
+      <HelloLink class="btn btn-primary">Tell us what you’re making</HelloLink>
     </footer>
   </article>
 </Layout>

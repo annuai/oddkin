@@ -1,0 +1,47 @@
+---
+// Not in use (kept for reference on /odd). Five kin sitting on the email pill in the contact band.
+// Point at the address, or tab to it, and they all look at it. On touch screens they glance at it once as the band arrives.
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR } from '../../../scripts/kin';
+const idle = ['-1.5px, -1px', '1px, -1.5px', '-1px, 1px', '1.5px, 0px', '0px, -1.5px'];
+---
+<span class="watch-kin" aria-hidden="true" data-watch-kin>
+  {SHAPES.map((s, i) => (
+    <span class="watch-kin-one" style={`--idle: translate(${idle[i]})`} set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]) })} />
+  ))}
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-watch-kin]').forEach((row) => {
+    // sits on the contact band's email pill
+    const pill = row.closest<HTMLElement>('.hello-mail') ?? document.querySelector<HTMLElement>('.hello-mail');
+    if (!pill) return;
+    if (!pill.contains(row)) pill.prepend(row);
+    const link = pill.querySelector<HTMLElement>('a');
+    if (!link) return;
+    const pupils = [...row.querySelectorAll<SVGGElement>('.kin-pupil')];
+    const watch = () => {
+      const t = link.getBoundingClientRect();
+      const tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+      for (const p of pupils) {
+        const b = (p.previousElementSibling as SVGCircleElement).getBoundingClientRect();
+        const dx = tx - (b.left + b.width / 2), dy = ty - (b.top + b.height / 2);
+        const d = Math.hypot(dx, dy) || 1, reach = (b.width / 2) * 0.5;
+        p.style.transform = `translate(${((dx / d) * reach).toFixed(2)}px, ${((dy / d) * reach).toFixed(2)}px)`;
+      }
+      row.classList.add('is-watching');
+    };
+    const rest = () => { pupils.forEach((p) => (p.style.transform = '')); row.classList.remove('is-watching'); };
+    pill.addEventListener('pointerenter', watch);
+    pill.addEventListener('pointerleave', rest);
+    pill.addEventListener('focusin', watch);
+    pill.addEventListener('focusout', rest);
+    if (matchMedia('(hover: none)').matches) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => { watch(); setTimeout(rest, 1800); }, 400);
+      }, { threshold: 0.9 });
+      io.observe(pill);
+    }
+  });
+</script>

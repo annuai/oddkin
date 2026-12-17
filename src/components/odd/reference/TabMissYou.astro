@@ -1,0 +1,9 @@
+---
+// Not in use (kept for reference on /odd). A shorter away line than the live one in scripts/delight.ts.
+// Runs just after the live handler, so the live code still restores the real title.
+interface Props { line?: string }
+const { line = 'Come back, odd one.' } = Astro.props;
+---
+<script is:inline define:vars={{ line }}>
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => { if (document.hidden) document.title = line; }); });
+</script>

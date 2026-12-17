@@ -72,6 +72,7 @@ export interface KinOptions {
   className?: string;
   flat?: boolean; // left out: the glass kin (the site's look). true: flat. false: clay
   specs?: boolean; // round glasses. Lu always wears them unless told otherwise
+  lids?: boolean; // eyelids, rolled up out of sight until a parent has .is-sleepy (see odd/StudioHours)
 }
 
 // Where the light catches each body: a soft highlight, upper left. [cx, cy, rx, ry, turn]
@@ -126,7 +127,9 @@ export function kinSvg(o: KinOptions): string {
       const px = (x + lx * r * 0.45).toFixed(1);
       const py = (y + ly * r * 0.45).toFixed(1);
       const glint = deep || glass ? `<circle cx="${(+px - r * 0.17).toFixed(1)}" cy="${(+py - r * 0.19).toFixed(1)}" r="${(r * 0.15).toFixed(1)}" fill="white" opacity=".85"/>` : '';
-      return `<g class="kin-eye"><circle cx="${x}" cy="${y}" r="${r}" fill="${eyeFill}"/><g class="kin-pupil"><circle cx="${px}" cy="${py}" r="${(r * 0.5).toFixed(1)}" fill="${pupil}"/>${glint}</g></g>`;
+      const R = r + 0.6;
+      const lid = o.lids ? `<g class="kin-lid"><path d="M${x - R} ${y + 1}A${R} ${R} 0 0 1 ${x + R} ${y + 1}Z" fill="${o.fill}"/><path d="M${x - R} ${y + 1}H${x + R}" stroke="${pupil}" stroke-width="1.8" stroke-linecap="round"/></g>` : '';
+      return `<g class="kin-eye"><circle cx="${x}" cy="${y}" r="${r}" fill="${eyeFill}"/><g class="kin-pupil"><circle cx="${px}" cy="${py}" r="${(r * 0.5).toFixed(1)}" fill="${pupil}"/>${glint}</g>${lid}</g>`;
     })
     .join('');
   // specs: round frames around two eyes, a bridge, little arms to the sides of the face

@@ -3,6 +3,7 @@
 import HelloLink from '../HelloLink.astro';
 import { kinSvg, cssColor, SHAPE_COLOR, SHAPE_NAME, type KinShape } from '../../scripts/kin';
 import { site } from '../../site';
+import StudioHours from '../odd/StudioHours.astro';
 
 // The family, lined up for a school photo. One of them didn't get the memo.
 const family: { shape: KinShape; size: number; rotate: number; lift: number }[] = [
@@ -26,7 +27,7 @@ const heroLine = site.tagline;
     ))}
   </h1>
   <div class="hero-shelf glass">
-    <div class="kin-row" data-kin-stage>
+    <div class="kin-row" data-kin-stage data-studio-hours>
       {family.map((k, i) => (
         <button
           type="button"
@@ -35,20 +36,21 @@ const heroLine = site.tagline;
           aria-label={`Say hi to ${SHAPE_NAME[k.shape]}`}
           data-kin-member
         >
-          <Fragment set:html={kinSvg({ shape: k.shape, fill: cssColor(SHAPE_COLOR[k.shape]) })} />
+          <Fragment set:html={kinSvg({ shape: k.shape, fill: cssColor(SHAPE_COLOR[k.shape]), lids: true })} />
         </button>
       ))}
-      <p class="kin-caption" aria-live="polite" data-kin-caption>Meet the kin. Click one to say hi.</p>
+      <p class="kin-caption" aria-live="polite" data-kin-caption>Meet the kin. <span class="on-fine">Click</span><span class="on-touch">Tap</span> one to say hi.</p>
     </div>
     <div class="hero-copy">
       <p class="hero-sub">{site.description}</p>
       <div class="hero-actions">
-        <HelloLink class="btn btn-primary">Say hello</HelloLink>
-        <a class="btn btn-quiet" href="#make">What we make</a>
+        <HelloLink class="btn btn-primary">Tell us what you’re making</HelloLink>
+        <a class="btn btn-quiet" href="#what-we-do">What we do</a>
       </div>
     </div>
   </div>
 </section>
+<StudioHours />
 
 <script>
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

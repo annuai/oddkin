@@ -1,0 +1,9 @@
+---
+// Not in use (kept for reference on /odd). The whole family hopping in one after another, for the form's thank-you.
+import { kinSvg, cssColor, SHAPES, SHAPE_COLOR } from '../../../scripts/kin';
+---
+<span class="kin-family" aria-hidden="true" data-kin-family>
+  {SHAPES.map((s, i) => (
+    <span class="kin-family-one" style={`--i:${i}`} set:html={kinSvg({ shape: s, fill: cssColor(SHAPE_COLOR[s]), mouth: 'smile', look: [0, -0.4] })} />
+  ))}
+</span>

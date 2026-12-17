@@ -1,0 +1,21 @@
+---
+// The kin keep studio hours. Between midnight and six, wherever the visitor is, kin inside [data-studio-hours]
+// are half asleep: lids down, a slow doze. Point at one, or focus it, and it wakes for a moment.
+// The kin need lids: render them with kinSvg({ ..., lids: true }).
+---
+<script>
+  const night = () => { const h = new Date().getHours(); return h < 6; };
+  document.querySelectorAll<HTMLElement>('[data-studio-hours]').forEach((stage) => {
+    const set = (on: boolean) => stage.classList.toggle('is-sleepy', on);
+    set(night());
+    stage.querySelectorAll<HTMLElement>('[data-kin-member]').forEach((kin) => {
+      let t = 0;
+      const wake = () => { clearTimeout(t); kin.classList.add('is-awake'); };
+      const doze = () => { t = window.setTimeout(() => kin.classList.remove('is-awake'), 2500); };
+      kin.addEventListener('pointerenter', wake);
+      kin.addEventListener('focus', wake);
+      kin.addEventListener('pointerleave', doze);
+      kin.addEventListener('blur', doze);
+    });
+  });
+</script>
