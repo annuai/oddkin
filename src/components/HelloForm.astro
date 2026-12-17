@@ -3,9 +3,6 @@
 // Answers go to Web3Forms, which emails them to the studio. Without JavaScript the links stay plain mailto links.
 import { site, disciplines } from '../site';
 import { kinSvg, cssColor } from '../scripts/kin';
-
-const budgets = ['Under ₹2L', '₹2L to ₹5L', '₹5L to ₹15L', 'Over ₹15L', 'Not sure yet'];
-const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Just exploring'];
 ---
 <dialog class="hello-dialog" aria-labelledby="hello-form-title" data-hello-dialog>
   <div class="hello-sheet glass">
@@ -17,7 +14,7 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
       <header class="hello-form-head">
         <span class="hello-form-kin" aria-hidden="true" set:html={kinSvg({ shape: 'odd', fill: cssColor('odd'), look: [-0.5, 0.4], mouth: 'smile' })} />
         <h2 id="hello-form-title" class="hello-form-title">Say hello</h2>
-        <p class="hello-form-sub">Tell us a little about what you’re making. One of us will write back.</p>
+        <p class="hello-form-sub">A few lines is all we need. One of us will write back.</p>
       </header>
 
       <div class="hf-row">
@@ -33,13 +30,8 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
         </label>
       </div>
 
-      <label class="hf-field">
-        <span class="hf-label">Company or project <span class="hf-optional">optional</span></span>
-        <input type="text" name="company" autocomplete="organization" maxlength="200" />
-      </label>
-
       <fieldset class="hf-group">
-        <legend class="hf-label">What do you need? <span class="hf-optional">pick any</span></legend>
+        <legend class="hf-label">What can we help with? <span class="hf-optional">optional, pick any</span></legend>
         <div class="hf-chips">
           {disciplines.map((d) => (
             <label class="hf-chip"><input type="checkbox" name="needs" value={d.name} /><span>{d.name}</span></label>
@@ -47,24 +39,9 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
         </div>
       </fieldset>
 
-      <div class="hf-row">
-        <fieldset class="hf-group">
-          <legend class="hf-label">Budget <span class="hf-optional">optional</span></legend>
-          <div class="hf-chips">
-            {budgets.map((b) => <label class="hf-chip"><input type="radio" name="budget" value={b} /><span>{b}</span></label>)}
-          </div>
-        </fieldset>
-        <fieldset class="hf-group">
-          <legend class="hf-label">Timeline <span class="hf-optional">optional</span></legend>
-          <div class="hf-chips">
-            {timelines.map((t) => <label class="hf-chip"><input type="radio" name="timeline" value={t} /><span>{t}</span></label>)}
-          </div>
-        </fieldset>
-      </div>
-
       <label class="hf-field">
-        <span class="hf-label">What are you making?</span>
-        <textarea name="message" rows="4" required maxlength="4000" placeholder="A few lines is plenty."></textarea>
+        <span class="hf-label">Tell us about it</span>
+        <textarea name="message" rows="3" required maxlength="4000" placeholder="What are you making?"></textarea>
         <span class="hf-error" data-error-for="message">A line or two about the project helps us reply properly.</span>
       </label>
 
@@ -149,16 +126,13 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
       const fields = {
         name,
         email: String(data.get('email')).trim(),
-        company: String(data.get('company') || '').trim() || '–',
         needs: data.getAll('needs').join(', ') || '–',
-        budget: String(data.get('budget') || '–'),
-        timeline: String(data.get('timeline') || '–'),
         message: String(data.get('message')).trim(),
       };
 
       // no key yet: hand everything to the visitor's mail app instead
       if (!site.web3formsKey) {
-        const body = `Name: ${fields.name}\nEmail: ${fields.email}\nCompany or project: ${fields.company}\nNeeds: ${fields.needs}\nBudget: ${fields.budget}\nTimeline: ${fields.timeline}\n\n${fields.message}`;
+        const body = `Name: ${fields.name}\nEmail: ${fields.email}\nNeeds: ${fields.needs}\n\n${fields.message}`;
         location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Hello from ${name}`)}&body=${encodeURIComponent(body)}`;
         return;
       }
@@ -172,7 +146,7 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             access_key: site.web3formsKey,
-            subject: `Hello from ${name}${fields.company !== '–' ? `, ${fields.company}` : ''}`,
+            subject: `Hello from ${name}`,
             from_name: 'oddkin.in',
             replyto: fields.email,
             ...fields,
@@ -202,7 +176,7 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
 </script>
 
 <style>
-  .hello-dialog { width: min(680px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; background: transparent; color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .hello-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; background: transparent; color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .hello-dialog::backdrop { background: oklch(20% 0.045 285 / 0.22); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); }
   .hello-dialog[open] { animation: sheet-in 420ms var(--ease-out); }
   .hello-dialog[open]::backdrop { animation: fade-in 320ms var(--ease-out); }
@@ -217,11 +191,11 @@ const timelines = ['As soon as possible', 'Within a month', '1 to 3 months', 'Ju
   .hello-close:hover { background: oklch(100% 0 0 / 0.95); transform: rotate(90deg); }
   .hello-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-  .hello-form { display: grid; gap: var(--space-lg); }
-  .hello-form-head { display: grid; gap: var(--space-xs); padding-right: var(--space-2xl); }
-  .hello-form-kin { width: 52px; display: block; margin-bottom: var(--space-xs); }
+  .hello-form { display: grid; gap: var(--space-md); }
+  .hello-form-head { display: grid; gap: var(--space-2xs); padding-right: var(--space-2xl); margin-bottom: var(--space-xs); }
+  .hello-form-kin { width: 44px; display: block; margin-bottom: var(--space-xs); }
   .hello-form-kin :global(.kin), .hello-done-kin :global(.kin) { width: 100%; height: auto; overflow: visible; display: block; }
-  .hello-form-title { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1; letter-spacing: var(--tracking-display); }
+  .hello-form-title { font-size: clamp(1.875rem, 3.4vw, 2.375rem); line-height: 1; letter-spacing: var(--tracking-display); }
   .hello-form-sub { color: var(--color-ink-2); max-width: 40ch; }
 
   .hf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); align-items: start; }
