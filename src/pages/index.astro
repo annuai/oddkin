@@ -24,19 +24,20 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
 <Layout>
   <!-- Hero: one big sentence, then the family -->
   <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-orbs" aria-hidden="true"><span class="orb orb-odd"></span><span class="orb orb-pink"></span></div>
     <h1 id="hero-title" class="hero-title" data-pressure-title>
       <span class="visually-hidden">{heroLine}</span>
       {heroLine.split(' ').map((word) => (
         <><span class="hero-word" aria-hidden="true">{[...word].map((ch) => <span class="hero-ch">{ch}</span>)}</span>{' '}</>
       ))}
     </h1>
-    <div class="hero-foot">
+    <div class="hero-shelf glass">
       <div class="kin-row" data-kin-stage>
-        {family.map((k) => (
+        {family.map((k, i) => (
           <button
             type="button"
             class={`kin-member kin-${k.shape}`}
-            style={`--s:${k.size};--r:${k.rotate}deg;--lift:${k.lift}px`}
+            style={`--s:${k.size};--r:${k.rotate}deg;--lift:${k.lift}px;--i:${i}`}
             aria-label={`Say hi to ${SHAPE_NAME[k.shape]}`}
             data-kin-member
           >
@@ -49,21 +50,24 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         <p class="hero-sub">{site.description}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={`mailto:${site.email}`}>Say hello</a>
+          <a class="btn btn-quiet" href="#make">What we make</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- What we make -->
+  <!-- What we make: frosted cards, a kin waiting behind each -->
   <section class="make container" id="make" aria-labelledby="make-title">
-    <h2 id="make-title" class="section-title">From a name to a thing in your&nbsp;hand.</h2>
+    <div class="section-head">
+      <h2 id="make-title" class="section-title">From a name to a thing in your&nbsp;hand.</h2>
+      <p class="section-aside">Most projects need more than one of these. That’s why we’re one team.</p>
+    </div>
     <ul class="make-list">
       {disciplines.map((d, i) => (
-        <li class="make-row">
-          <span class="make-num num">{String(i + 1).padStart(2, '0')}</span>
-          <span class="make-kin" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [0.6, -0.2] })} />
-          <h3 class="make-name">{d.name}</h3>
-          <div class="make-detail">
+        <li class="make-item" style={`--r:${[8, -10, 6, 14][i]}deg`}>
+          <span class="make-peek" set:html={kinSvg({ shape: d.shape, fill: cssColor(SHAPE_COLOR[d.shape]), look: [-0.3, -0.9] })} />
+          <div class="make-card glass">
+            <h3 class="make-name">{d.name}</h3>
             <p class="make-line">{d.line}</p>
             <p class="make-body">{d.body}</p>
             <ul class="make-deliv" aria-label={`${d.name}: typical work`}>
@@ -73,7 +77,6 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         </li>
       ))}
     </ul>
-    <p class="make-note">Most projects need more than one of these. That’s why we’re one team.</p>
   </section>
 
   <!-- Selected work: one we can show, two we can't yet -->
@@ -81,7 +84,7 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
     <h2 id="work-title" class="section-title">Selected work</h2>
     <ul class="work-grid">
       <li class="work-item">
-        <div class="work-visual work-visual-own">
+        <div class="work-visual work-visual-own glass">
           <span class="work-logo"><Logo /></span>
           <span class="work-family" aria-hidden="true">
             {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
@@ -98,6 +101,8 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
       ].map(([a, b]) => (
         <li class="work-item">
           <div class="work-visual work-visual-sealed">
+            <span class="orb orb-pink" aria-hidden="true"></span>
+            <span class="orb orb-lilac" aria-hidden="true"></span>
             <span class="redact" tabindex="0" aria-label="redacted">{a}</span>
             <span class="redact" tabindex="0" aria-label="redacted">{b}</span>
           </div>
@@ -106,7 +111,7 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         </li>
       ))}
     </ul>
-    <div class="work-ask">
+    <div class="work-ask glass">
       <p>Want an early look at the rest? We’ll show you over coffee.</p>
       <a class="btn btn-quiet" href={`mailto:${site.email}?subject=A%20private%20look`}>Ask for a private look</a>
     </div>
@@ -114,18 +119,20 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
 
   <!-- Three beliefs: the one dark field -->
   <section class="field" aria-labelledby="believe-title">
+    <span class="field-kin field-kin-a" aria-hidden="true" set:html={kinSvg({ shape: 'circle', fill: cssColor('sky'), look: [-0.7, 0.5] })} />
+    <span class="field-kin field-kin-b" aria-hidden="true" set:html={kinSvg({ shape: 'pill', fill: cssColor('pink'), look: [0.4, -0.9] })} />
     <div class="container field-inner">
       <h2 id="believe-title" class="section-title">Three things we&nbsp;believe.</h2>
       <ol class="believe">
-        {beliefs.map((m) => <li><span class="believe-title">{m.title}</span><span class="believe-body">{m.body}</span></li>)}
+        {beliefs.map((m) => <li class="glass"><span class="believe-title">{m.title}</span><span class="believe-body">{m.body}</span></li>)}
       </ol>
-      <a class="link-strong on-field" href="/manifesto">Read the whole manifesto</a>
+      <a class="link-strong" href="/manifesto">Read the whole manifesto</a>
     </div>
   </section>
 
   <!-- Play: one toy here, the rest on /play -->
   <section class="play container" id="play" aria-labelledby="play-title">
-    <div class="play-head">
+    <div class="section-head">
       <h2 id="play-title" class="section-title">Take a break. Play with the&nbsp;kin.</h2>
       <a class="link-strong" href="/play">More games</a>
     </div>
@@ -136,11 +143,14 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
 
   <!-- Contact: the orange panel -->
   <section class="hello" aria-labelledby="hello-title">
+    <span class="orb orb-pink" aria-hidden="true"></span>
+    <span class="orb orb-lilac" aria-hidden="true"></span>
+    <span class="orb orb-sky" aria-hidden="true"></span>
     <div class="container hello-inner">
       <div class="hello-text">
         <h2 id="hello-title" class="hello-title">Got an odd problem?</h2>
         <p class="hello-sub">Big, small or plainly strange. Tell us what you’re making and one of us will write&nbsp;back.</p>
-        <div class="hello-mail">
+        <div class="hello-mail glass">
           <a class="hello-link" href={`mailto:${site.email}`}>{site.email}</a>
           <CopyEmail email={site.email} />
         </div>
@@ -202,7 +212,7 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
     r.addEventListener('click', () => r.classList.toggle('is-peeking'));
   });
 
-  // The hero headline feels the pointer: letters close by grow wider and heavier on Archivo's own axes.
+  // The hero headline feels the pointer: letters close by grow wider and heavier on Archivo's own axes, from wide to widest.
   const title = document.querySelector<HTMLElement>('[data-pressure-title]');
   if (title && matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
     const chars = [...title.querySelectorAll<HTMLElement>('.hero-ch')];
@@ -215,7 +225,7 @@ const beliefs = [manifesto[2], manifesto[3], manifesto[4]];
         const b = rects[i];
         const d = Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2));
         const t = Math.max(0, 1 - d / R) ** 2;
-        c.style.fontVariationSettings = t ? `"wdth" ${(100 + 25 * t).toFixed(1)}, "wght" ${(500 + 380 * t).toFixed(0)}` : '';
+        c.style.fontVariationSettings = t ? `"wdth" ${(118 + 7 * t).toFixed(1)}, "wght" ${(760 + 140 * t).toFixed(0)}` : '';
       });
     };
     const near = (e: PointerEvent) => {

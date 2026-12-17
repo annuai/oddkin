@@ -20,7 +20,7 @@ const home = path === '/' ? '' : '/';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#fcef88" />
+    <meta name="theme-color" content="#f8ec8a" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -46,26 +46,28 @@ const home = path === '/' ? '' : '/';
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="nav">
-      <div class="container nav-inner">
-        <a class="nav-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
-          <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
-          <span class="nav-toggle-text" data-nav-toggle-text>Menu</span>
-        </button>
-        <nav aria-label="Main" id="nav-menu" class="nav-menu">
-          <a class="nav-menu-logo" href="/" aria-label="oddkin, home" tabindex="-1"><Logo /></a>
-          <ul class="nav-links">
-            <li><a href={`${home}#make`}>Make</a></li>
-            <li><a href="/about" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a></li>
-            <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
-            <li><a href="/play" aria-current={path.startsWith('/play') ? 'page' : undefined}>Play</a></li>
-            <li><a href={`mailto:${site.email}`} class="nav-hello">Say hello</a></li>
-          </ul>
-          <div class="nav-menu-kin" aria-hidden="true">
-            {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
-          </div>
-        </nav>
+      <div class="container">
+        <div class="nav-bar glass">
+          <a class="nav-logo" href="/" aria-label="oddkin, home"><Logo /></a>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+            <span class="nav-toggle-lines" aria-hidden="true"><span></span><span></span></span>
+            <span class="nav-toggle-text" data-nav-toggle-text>Menu</span>
+          </button>
+          <nav aria-label="Main" id="nav-menu" class="nav-menu glass">
+            <ul class="nav-links">
+              <li><a href={`${home}#make`}>Make</a></li>
+              <li><a href="/about" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a></li>
+              <li><a href="/manifesto" aria-current={path.startsWith('/manifesto') ? 'page' : undefined}>Manifesto</a></li>
+              <li><a href="/play" aria-current={path.startsWith('/play') ? 'page' : undefined}>Play</a></li>
+              <li><a href={`mailto:${site.email}`} class="nav-hello">Say hello</a></li>
+            </ul>
+            <div class="nav-menu-kin" aria-hidden="true">
+              {SHAPES.map((sh) => <span set:html={kinSvg({ shape: sh, fill: cssColor(SHAPE_COLOR[sh]) })} />)}
+            </div>
+          </nav>
+        </div>
       </div>
+      <div class="nav-scrim" data-nav-scrim aria-hidden="true"></div>
     </header>
 
     <main id="main">
@@ -73,23 +75,25 @@ const home = path === '/' ? '' : '/';
     </main>
 
     <footer class="foot">
-      <div class="container foot-inner">
+      <div class="container">
+        <div class="foot-top">
+          <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
+          <ul class="foot-links glass">
+            <li><a href="/about">About</a></li>
+            <li><a href="/manifesto">Manifesto</a></li>
+            <li><a href="/play">Play</a></li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          </ul>
+        </div>
         <a class="foot-logo" href="/" aria-label="oddkin, home"><Logo /></a>
-        <p class="foot-line">Odd people who came together to build meaningful&nbsp;things.</p>
-        <ul class="foot-links">
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a href="/about">About</a></li>
-          <li><a href="/manifesto">Manifesto</a></li>
-          <li><a href="/play">Play</a></li>
-        </ul>
-        <p class="foot-small">© {new Date().getFullYear()} Oddkin. Made by hand, by misfits.</p>
+        <p class="foot-small"><span>© {new Date().getFullYear()} Oddkin.</span><span>Made by hand, by misfits.</span></p>
       </div>
     </footer>
     <script>
       import { startDelight } from '../scripts/delight';
       startDelight();
 
-      // The mobile menu: a full-screen ink sheet with the links set large.
+      // The phone menu: a frosted sheet under the bar, the page blurred behind it.
       const header = document.querySelector<HTMLElement>('.nav');
       const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
       const label = document.querySelector<HTMLElement>('[data-nav-toggle-text]');
@@ -105,6 +109,7 @@ const home = path === '/' ? '' : '/';
           if (open && focus) menu.querySelector<HTMLElement>('a')?.focus();
           if (!open && focus) toggle.focus();
         };
+        document.querySelector('[data-nav-scrim]')?.addEventListener('click', () => set(false));
         toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
         menu.addEventListener('click', (e) => {
           const link = (e.target as Element).closest<HTMLAnchorElement>('a');

@@ -29,11 +29,25 @@
   --color-retro-bg: oklch(81% 0.006 264); --color-retro-ink: oklch(12% 0.01 264); --color-retro-link: oklch(36% 0.29 264); --color-retro-panel: oklch(93% 0.006 264);
   --font-retro: "Times New Roman", Times, serif;
 
+  /* glass: frosted white over lemon, a lit top edge, a hairline ring, a soft lifted shadow */
+  --color-milk: oklch(97.8% 0.03 102);
+  --glass-fill: linear-gradient(140deg, oklch(100% 0 0 / 0.66), oklch(100% 0 0 / 0.3));
+  --glass-fill-strong: linear-gradient(140deg, oklch(100% 0 0 / 0.86), oklch(100% 0 0 / 0.6));
+  --glass-fill-dark: linear-gradient(140deg, oklch(100% 0 0 / 0.16), oklch(100% 0 0 / 0.05));
+  --glass-blur: blur(18px) saturate(1.7);
+  --glass-edge: inset 0 1px 0 oklch(100% 0 0 / 0.75), inset 0 0 0 1px oklch(100% 0 0 / 0.38);
+  --glass-edge-dark: inset 0 1px 0 oklch(100% 0 0 / 0.22), inset 0 0 0 1px oklch(100% 0 0 / 0.1);
+  --glass-lift: 0 1px 2px oklch(20% 0.045 285 / 0.05), 0 18px 40px -14px oklch(20% 0.045 285 / 0.2);
+  --glass-lift-hover: 0 2px 4px oklch(20% 0.045 285 / 0.06), 0 28px 56px -16px oklch(20% 0.045 285 / 0.26);
+  --radius-panel: 40px; --radius-tile: 28px; --radius-chip: 14px;
+
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   /* one family, three weights, two widths */
   --weight-body: 400; --weight-display: 500; --weight-loud: 800; --wdth-normal: 100; --wdth-wide: 125;
-  --radius-card: 2px; --radius-inner: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --radius-card: 28px; --radius-inner: 18px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.035em; --tracking-title: -0.025em; --tracking-small: 0.005em;
+  /* the display voice: Archivo set wide and heavy, the way the logo's letters sit */
+  --display-wide: "wdth" 118, "wght" 760; --display-mid: "wdth" 112, "wght" 700;
 
   /* riso grain, laid over everything */
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");

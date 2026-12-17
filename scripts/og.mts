@@ -16,7 +16,7 @@ const fills: Record<string, string> = { circle: oklch(0.52, 0.2, 264), arch: okl
 
 const logo = readFileSync(new URL('../src/assets/oddkin-logo-original.svg', import.meta.url), 'utf8');
 const kin = SHAPES.map((sh, i) => {
-  const svg = kinSvg({ shape: sh, fill: fills[sh] }).replace(/var\(--color-ink\)/g, ink).replace(/var\(--color-paper\)/g, '#ffffff').replace(/var\(--color-eye\)/g, oklch(0.985, 0.01, 100)).replace(/var\(--color-pupil\)/g, ink);
+  const svg = kinSvg({ shape: sh, fill: fills[sh], flat: true }).replace(/var\(--color-ink\)/g, ink).replace(/var\(--color-paper\)/g, '#ffffff').replace(/var\(--color-eye\)/g, oklch(0.985, 0.01, 100)).replace(/var\(--color-pupil\)/g, ink);
   return `<svg x="${120 + i * 150}" y="380" width="120" height="120" viewBox="0 0 100 100" overflow="visible">${svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>`;
 }).join('');
 const logoInner = logo.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');

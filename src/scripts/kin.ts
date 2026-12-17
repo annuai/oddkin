@@ -70,7 +70,7 @@ export interface KinOptions {
   rotate?: number;
   title?: string;
   className?: string;
-  flat?: boolean; // true by default: the flat kin. false gives the clay look
+  flat?: boolean; // left out: the glass kin (the site's look). true: flat. false: clay
   specs?: boolean; // round glasses. Lu always wears them unless told otherwise
 }
 
@@ -94,13 +94,22 @@ export function kinSvg(o: KinOptions): string {
   const r = o.eyeSize ?? 8.5;
   const [lx, ly] = o.look ?? [0, 0];
   const spots = eyeSpots(o.shape, o.eyes ?? 2);
-  const deep = o.flat === false; // the site uses the flat kin; clay only when asked for (see /kintest)
+  const deep = o.flat === false; // clay, only when asked for (see /kintest)
+  const glass = o.flat === undefined; // the site's kin: tinted glass, like a boiled sweet held up to the light
   const id = `${PREFIX}${++uid}`;
 
   // depth, matte clay like a soft toy: the light follows the body's own outline, not a ball.
   // an even body, a soft glow inside the top edge, a soft shade inside the bottom edge, a dull broad sheen. no shadows
-  const body = deep ? BODY[o.shape] : BODY_FLAT[o.shape];
-  const defs = deep
+  const body = deep || glass ? BODY[o.shape] : BODY_FLAT[o.shape];
+  const [sx, sy, srx, sry, st] = SHINE[o.shape];
+  const defs = glass
+    ? `<defs>` +
+      `<clipPath id="${id}c">${body}</clipPath>` +
+      `<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>` +
+      `<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.6"/></filter>` +
+      `<linearGradient id="${id}b" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" style="stop-color:${mix(o.fill, 'white', 38)}"/><stop offset=".5" style="stop-color:${o.fill}"/><stop offset="1" style="stop-color:${mix(o.fill, 'black', 14)}"/></linearGradient>` +
+      `</defs>`
+    : deep
     ? `<defs>` +
       `<clipPath id="${id}c">${body}</clipPath>` +
       `<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>` +
@@ -109,14 +118,14 @@ export function kinSvg(o: KinOptions): string {
       `<radialGradient id="${id}e" cx=".42" cy=".36" r=".7"><stop offset=".6" style="stop-color:${eye}"/><stop offset="1" style="stop-color:${mix(eye, pupil, 16)}"/></radialGradient>` +
       `</defs>`
     : '';
-  const bodyFill = deep ? `url(#${id}b)` : o.fill;
+  const bodyFill = deep || glass ? `url(#${id}b)` : o.fill;
   const eyeFill = deep ? `url(#${id}e)` : eye;
 
   const eyes = spots
     .map(([x, y]) => {
       const px = (x + lx * r * 0.45).toFixed(1);
       const py = (y + ly * r * 0.45).toFixed(1);
-      const glint = deep ? `<circle cx="${(+px - r * 0.17).toFixed(1)}" cy="${(+py - r * 0.19).toFixed(1)}" r="${(r * 0.15).toFixed(1)}" fill="white" opacity=".85"/>` : '';
+      const glint = deep || glass ? `<circle cx="${(+px - r * 0.17).toFixed(1)}" cy="${(+py - r * 0.19).toFixed(1)}" r="${(r * 0.15).toFixed(1)}" fill="white" opacity=".85"/>` : '';
       return `<g class="kin-eye"><circle cx="${x}" cy="${y}" r="${r}" fill="${eyeFill}"/><g class="kin-pupil"><circle cx="${px}" cy="${py}" r="${(r * 0.5).toFixed(1)}" fill="${pupil}"/>${glint}</g></g>`;
     })
     .join('');
@@ -153,7 +162,6 @@ export function kinSvg(o: KinOptions): string {
   let above = '';
   if (o.extra === 'antenna') above = `<path d="M50 12V-10" stroke="${pupil}" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="-12" r="6" fill="${bodyFill}" stroke="${pupil}" stroke-width="3"/>`;
   if (o.extra === 'sprout') above = `<path d="M50 12c0-10 0-14 0-18" stroke="${pupil}" stroke-width="3.2" stroke-linecap="round"/><path d="M50 -4c-10 0-15-6-15-12 8 0 15 4 15 12zM50 -6c8 0 13-5 13-10-7 0-13 3-13 10z" fill="${pupil}"/>`;
-  const [sx, sy, srx, sry, st] = SHINE[o.shape];
   const shine = deep ? `<g clip-path="url(#${id}c)"><ellipse cx="${sx}" cy="${sy}" rx="${srx}" ry="${sry}" transform="rotate(${st} ${sx} ${sy})" fill="white" opacity=".32" filter="url(#${id}g)"/></g>` : '';
   const rim = deep
     ? `<g clip-path="url(#${id}c)">` +
@@ -163,10 +171,20 @@ export function kinSvg(o: KinOptions): string {
       `<g filter="url(#${id}f)" fill="none" stroke="${mix(o.fill, 'white', 50)}" stroke-width="10" opacity=".7" transform="translate(1 10)">${body}</g>` +
       `</g>`
     : '';
+  // glass: light pooled along the bottom edge, a bright rim all round, one crisp highlight, a hairline edge
+  const glassLight = glass
+    ? `<g clip-path="url(#${id}c)">` +
+      `<g filter="url(#${id}f)" fill="none" stroke="${mix(o.fill, 'white', 62)}" stroke-width="9" opacity=".75" transform="translate(0 -7)">${body}</g>` +
+      `<g filter="url(#${id}f)" fill="none" stroke="white" stroke-width="5" opacity=".5">${body}</g>` +
+      `<ellipse cx="${sx}" cy="${sy}" rx="${srx * 0.62}" ry="${sry * 0.42}" transform="rotate(${st} ${sx} ${sy})" fill="white" opacity=".72" filter="url(#${id}s)"/>` +
+      `<circle cx="${sx + srx * 0.75}" cy="${sy - sry * 0.1}" r="2.2" fill="white" opacity=".7"/>` +
+      `</g>` +
+      `<g fill="none" stroke="white" stroke-width="1.1" opacity=".55">${body}</g>`
+    : '';
   const t = `translate(50 50) rotate(${o.rotate ?? 0}) scale(${o.scale ?? 1}) translate(-50 -50)`;
   const title = o.title ? `<title>${o.title}</title>` : '';
   const role = o.title ? 'role="img"' : 'aria-hidden="true" focusable="false"';
-  return `<svg class="kin ${o.className ?? ''}" viewBox="-4 ${top - 4} 108 ${108 - top}" ${role} xmlns="http://www.w3.org/2000/svg">${title}${defs}<g transform="${t}">${above}<g fill="${bodyFill}">${body}</g>${rim}${shine}${extra}${eyes}${specs}${mouth}</g></svg>`;
+  return `<svg class="kin${glass ? ' kin-glass' : ''} ${o.className ?? ''}" viewBox="-4 ${top - 4} 108 ${108 - top}" ${role} xmlns="http://www.w3.org/2000/svg">${title}${defs}<g transform="${t}">${above}<g fill="${bodyFill}"${glass ? ' fill-opacity=".9"' : ''}>${body}</g>${rim}${shine}${glassLight}${extra}${eyes}${specs}${mouth}</g></svg>`;
 }
 
 export const cssColor = (c: KinColor) => `var(--color-kin-${c})`;

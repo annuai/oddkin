@@ -3,13 +3,14 @@
 import Layout from '../layouts/Layout.astro';
 import { kinSvg, SHAPES, SHAPE_COLOR, SHAPE_NAME, cssColor } from '../scripts/kin';
 const styles = [
+  { name: 'Glass', note: 'The site’s kin: tinted glass, a bright rim, one crisp highlight, light pooled at the bottom.', flat: undefined },
   { name: 'Clay', note: 'Soft and puffy: light along the top edge, shade along the bottom, a dull sheen. No shadows.', flat: false },
   { name: 'Flat', note: 'The original kin: crisp shapes in solid colour.', flat: true },
 ];
 ---
-<Layout title="Kin test" description="The kin, in clay and flat." noindex>
+<Layout title="Kin test" description="The kin, in glass, clay and flat." noindex>
   <section class="kintest container">
-    <h1 class="kintest-title">The kin, two ways.</h1>
+    <h1 class="kintest-title">The kin, three ways.</h1>
     {styles.map((st) => (
       <div class="kintest-row">
         <div class="kintest-head">

@@ -1,7 +1,7 @@
 ---
 // Toy three: print the kin in riso inks, two colours a little out of register. The ink dries away.
 ---
-<article class="game game-wide" aria-labelledby="stamp-title">
+<article class="game game-wide glass" aria-labelledby="stamp-title">
   <header class="game-head">
     <h3 id="stamp-title" class="game-title">Stamp the kin</h3>
     <p class="game-rule">Tap or drag to print the family in riso ink.</p>
@@ -32,7 +32,7 @@
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       el.style.setProperty('--turn', `${(Math.random() * 40 - 20).toFixed(0)}deg`);
-      el.innerHTML = `<span class="stamp-b">${kinSvg({ shape, fill: b, eye: 'transparent', pupil: 'transparent', specs: false })}</span><span class="stamp-a">${kinSvg({ shape, fill: a })}</span>`;
+      el.innerHTML = `<span class="stamp-b">${kinSvg({ shape, fill: b, eye: 'transparent', pupil: 'transparent', specs: false, flat: true })}</span><span class="stamp-a">${kinSvg({ shape, fill: a, flat: true })}</span>`;
       board.append(el);
       board.classList.add('has-stamps');
       setTimeout(() => el.remove(), still ? 3000 : 3200);
